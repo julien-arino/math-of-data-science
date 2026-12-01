@@ -263,12 +263,12 @@ With $\bw = (0.1, 0.1)^T$ and $b = 0$, $H(0.1 x_1 + 0.1 x_2)$ classifies all fou
 
 
 \begin{frame}{Why a single neuron fails on XOR (Minsky and Papert, 1969)}
-Now consider the \defword{exclusive OR (XOR)} truth table on $\{0, 1\}^2$:
+Now consider the \defword{exclusive OR (XOR)} truth table on $\{0, 1\}^2$
 \[
-(0,0) \mapsto 0, \qquad (1,0) \mapsto 1, \qquad (0,1) \mapsto 1, \qquad (1,1) \mapsto 0
+(0,0) \mapsto 0 \qquad (1,0) \mapsto 1 \qquad (0,1) \mapsto 1 \qquad (1,1) \mapsto 0
 \]
 \vfill
-Suppose a single neuron with weights $\bw = (w_1, w_2)^T$ and bias $b$ could represent XOR via $H(\bw^T \bx + b)$. Then the four inputs require:
+Suppose a single neuron with weights $\bw = (w_1, w_2)^T$ and bias $b$ could represent XOR via $H(\bw^T \bx + b)$. Then the four inputs require
 \begin{align*}
 (0,0) \mapsto 0 &\implies b \le 0 \\
 (1,0) \mapsto 1 &\implies w_1 + b > 0 \\
@@ -276,8 +276,24 @@ Suppose a single neuron with weights $\bw = (w_1, w_2)^T$ and bias $b$ could rep
 (1,1) \mapsto 0 &\implies w_1 + w_2 + b \le 0
 \end{align*}
 \vfill
-Adding the second and third inequalities gives $w_1 + w_2 + 2b > 0$. Since $b \le 0$, this implies $w_1 + w_2 + b \ge w_1 + w_2 + 2b > 0$, contradicting $w_1 + w_2 + b \le 0$!
+Adding the second and third inequalities gives $w_1 + w_2 + 2b > 0$. Since $b \le 0$, this implies $w_1 + w_2 + b \ge w_1 + w_2 + 2b > 0$, contradicting $w_1 + w_2 + b \le 0$
 \end{frame}
+
+
+% Colour-coded point markers for the XOR slides
+\definecolor{xorBlue}{RGB}{0,114,178}
+\definecolor{xorDarkGreen}{RGB}{0,115,75}
+\definecolor{xorMagenta}{RGB}{185,45,130}
+\definecolor{xorGreen}{RGB}{0,158,115}
+\definecolor{xorGold}{RGB}{230,159,0}
+\newcommand{\xorpt}[2]{\fill[#2] (#1) circle[radius=3.5pt];}
+\newcommand{\xorsplit}[3]{%
+  \begin{scope}[shift={(#1)}]
+    \fill[#2] (0, 3.5pt) arc[start angle=90, end angle=270, radius=3.5pt] -- cycle;
+    \fill[#3] (0, -3.5pt) arc[start angle=-90, end angle=90, radius=3.5pt] -- cycle;
+  \end{scope}%
+}
+\newcommand{\xorring}[1]{\draw[black, line width=1.05pt] (#1) circle[radius=5.0pt];}
 
 
 \begin{frame}{Linear separability: OR vs XOR in $\IR^2$}
@@ -286,11 +302,12 @@ Adding the second and third inequalities gives $w_1 + w_2 + 2b > 0$. Since $b \l
     \draw[step=1cm, gray!25, very thin] (-0.3,-0.3) grid (1.4,1.4);
     \draw[thick, ->] (-0.3,0) -- (1.5,0) node[right] {$x_1$};
     \draw[thick, ->] (0,-0.3) -- (0,1.5) node[above] {$x_2$};
-    \draw[very thick, red!80!black, dashed] (-0.2, 0.7) -- (0.7, -0.2) node[right, font=\footnotesize] {$x_1+x_2=0.5$};
-    \node[circle, draw, very thick, fill=white, inner sep=2.5pt] at (0,0) {};
-    \fill[blue!80!black] (1,0) circle[radius=2.5pt];
-    \fill[blue!80!black] (0,1) circle[radius=2.5pt];
-    \fill[blue!80!black] (1,1) circle[radius=2.5pt];
+    \draw[very thick, importantcolour, dashed] (-0.2, 0.7) -- (0.7, -0.2);
+    \node[above right, font=\footnotesize, text=importantcolour] at (0.18, 0.32) {$x_1+x_2=0.5$};
+    \xorpt{0,0}{xorBlue}
+    \xorpt{1,0}{xorDarkGreen}\xorring{1,0}
+    \xorpt{0,1}{xorDarkGreen}\xorring{0,1}
+    \xorpt{1,1}{xorDarkGreen}\xorring{1,1}
     \node[font=\bfseries\small] at (0.5, -0.45) {OR: linearly separable};
 \end{tikzpicture}
 \hspace{1.2cm}
@@ -298,15 +315,44 @@ Adding the second and third inequalities gives $w_1 + w_2 + 2b > 0$. Since $b \l
     \draw[step=1cm, gray!25, very thin] (-0.3,-0.3) grid (1.4,1.4);
     \draw[thick, ->] (-0.3,0) -- (1.5,0) node[right] {$x_1$};
     \draw[thick, ->] (0,-0.3) -- (0,1.5) node[above] {$x_2$};
-    \node[circle, draw, very thick, fill=white, inner sep=2.5pt] at (0,0) {};
-    \fill[blue!80!black] (1,0) circle[radius=2.5pt];
-    \fill[blue!80!black] (0,1) circle[radius=2.5pt];
-    \node[circle, draw, very thick, fill=white, inner sep=2.5pt] at (1,1) {};
-    \node[font=\bfseries\small, text=red!80!black] at (0.5, -0.45) {XOR: not linearly separable};
+    \xorpt{0,0}{xorBlue}
+    \xorpt{1,0}{xorDarkGreen}\xorring{1,0}
+    \xorpt{0,1}{xorDarkGreen}\xorring{0,1}
+    \xorpt{1,1}{xorBlue}
+    \node[font=\bfseries\small, text=importantcolour] at (0.5, -0.45) {XOR: not linearly separable};
 \end{tikzpicture}
 \end{center}
 \vfill
-To solve non-linearly separable problems, we must \defword{compose} multiple layers: a hidden layer first maps the inputs into a new coordinate space where they become linearly separable
+To solve non-linearly separable problems, we must \defword{compose} multiple layers so an intermediate map sends the inputs into a space where they become linearly separable
+\end{frame}
+
+
+\begin{frame}{Why no single-layer perceptron can learn XOR}
+\begin{center}
+\begin{tikzpicture}[scale=0.84, every node/.style={transform shape}, >=Latex]
+  \node[font=\footnotesize\bfseries] at (0, 1.45) {Input $\bx \in \IR^2$};
+  \node[cloud, fill=othercolour!15, minimum width=1.15cm, minimum height=0.72cm] (x1) at (0, 0.65) {$x_1$};
+  \node[cloud, fill=othercolour!15, minimum width=1.15cm, minimum height=0.72cm] (x2) at (0, -0.65) {$x_2$};
+
+  \node[font=\footnotesize\bfseries] at (4.4, 1.45) {Single-layer unit (no intermediate map)};
+  \node[draw, rounded corners, thick, fill=yellow!25, minimum width=3.55cm, minimum height=0.85cm, font=\footnotesize] (u) at (4.4, 0) {$\hat{y} = \sigma(w_1 x_1 + w_2 x_2 + b)$};
+  \node[font=\scriptsize, text=UMbrown, below=2pt of u] {bias $b \in \IR$};
+
+  \node[draw, rounded corners, thick, dashed, importantcolour, fill=importantcolour!10, minimum width=3.55cm, minimum height=0.95cm, align=center, font=\footnotesize, text=importantcolour] (no) at (9.65, 0) {\textbf{Impossible for XOR}\\no $(w_1, w_2, b) \in \IR^3$ works};
+
+  \draw[->, thick] (x1) -- node[above, sloped, font=\scriptsize] {$w_1$} (u.west);
+  \draw[->, thick] (x2) -- node[below, sloped, font=\scriptsize] {$w_2$} (u.west);
+  \draw[->, thick, importantcolour] (u.east) -- (no.west);
+\end{tikzpicture}
+\end{center}
+\vfill
+\begin{itemize}
+\item \textbf{Architecture}: a single artificial neuron (Definition~\ref{def:single-neuron}, \defword{single-layer perceptron} when $\sigma$ is the Heaviside function $H$) wires $\bx$ directly to $\hat{y}$ with \textbf{no intermediate layer}
+\vfill
+\item \textbf{Smooth $\sigma$ does not fix it}: for $H$ or any continuous non-decreasing $\sigma$ ($\tanh$, $\sigma_{\text{sig}}$ or $\operatorname{ReLU}$), every non-trivial cut $\{\bx : \sigma(\bw^T \bx + b) > \tau\}$ is still one half-space $\{\bw^T \bx + b > c\}$
+\vfill
+\item \textbf{Consequence}: no single-layer unit can realise (hence learn) XOR; separating the four vertices requires composing at least two affine-nonlinear maps so the first map sends $\{0, 1\}^2$ to a linearly separable set
+\end{itemize}
 \end{frame}
 
 
@@ -319,7 +365,7 @@ To solve non-linearly separable problems, we must \defword{compose} multiple lay
 \begin{tikzpicture}[scale=0.82, every node/.style={transform shape}, >=Latex]
     % Input layer
     \foreach \idx/\y/\lbl in {1/2.2/x_1, 2/0.8/x_2, 3/-1.2/x_{p_0}} {
-        \node[cloud, fill=blue!15, minimum width=1.2cm] (i-\idx) at (0, \y) {$\lbl$};
+        \node[cloud, fill=othercolour!15, minimum width=1.2cm] (i-\idx) at (0, \y) {$\lbl$};
     }
     \node at (0, -0.1) {$\vdots$};
     \node[font=\bfseries\small, align=center] at (0, 3.3) {Input layer\\$\ba^{(0)} = \bx \in \IR^{p_0}$};
@@ -340,7 +386,7 @@ To solve non-linearly separable problems, we must \defword{compose} multiple lay
 
     % Output layer
     \foreach \idx/\y/\lbl in {1/1.2/a_1^{(L)}, 2/-0.8/a_{p_L}^{(L)}} {
-        \node[cloud, fill=red!20, minimum width=1.3cm] (o-\idx) at (13.2, \y) {$\lbl$};
+        \node[cloud, fill=importantcolour!20, minimum width=1.3cm] (o-\idx) at (13.2, \y) {$\lbl$};
     }
     \node at (13.2, 0.3) {$\vdots$};
     \node[font=\bfseries\small, align=center] at (13.2, 3.3) {Output layer\\$\hat{\by} = \ba^{(L)} \in \IR^{p_L}$};
@@ -370,26 +416,46 @@ To solve non-linearly separable problems, we must \defword{compose} multiple lay
 \end{frame}
 
 
-\begin{frame}{Single-vector formulation of an MLP layer}
-\begin{importantdefinition}[Affine neural network layer -- vector form]
-\label{def:mlp-vector-layer}
-An $L$-layer \defword{multi-layer perceptron (MLP)} has layer widths $p_0, p_1, \ldots, p_L \in \IN_+$ (where $p_0 = p$ is the number of input features). Given a single input column vector $\ba^{(0)} = \bx \in \IR^{p_0}$, each layer $\ell \in \{1, \ldots, L\}$ maps $\ba^{(\ell-1)} \in \IR^{p_{\ell-1}}$ to $\ba^{(\ell)} \in \IR^{p_\ell}$ via
+\begin{frame}{Recursive definition vs forward composition}
+In the machine-learning literature, feedforward networks are often defined \defword{recursively}, starting from the output $\ba^{(L)}$ and unwinding back to the input
 \[
-\bz^{(\ell)} = W^{(\ell)} \ba^{(\ell-1)} + \bb^{(\ell)} \in \IR^{p_\ell}, \qquad
-\ba^{(\ell)} = \sigma_\ell\big(\bz^{(\ell)}\big) \in \IR^{p_\ell}
+\ba^{(\ell)} = \sigma_\ell\big(W^{(\ell)} \ba^{(\ell-1)} + \bb^{(\ell)}\big) \qquad
+\ell = L, L-1, \ldots, 1 \qquad
+\ba^{(0)} = \bx
 \]
-where:
+\vfill
+Mathematically, it makes more sense to think of the action of a network as a \defword{forward mapping} built by composing explicit layer maps $f_\ell : \IR^{p_{\ell-1}} \to \IR^{p_\ell}$
+\[
+\IR^{p_0} \xrightarrow{\;f_1\;} \IR^{p_1} \xrightarrow{\;f_2\;} \cdots \xrightarrow{\;f_L\;} \IR^{p_L}
+\]
+\vfill
 \begin{itemize}
-\item $W^{(\ell)} = \big[w_{ij}^{(\ell)}\big] \in \M_{p_\ell, p_{\ell-1}}$ is the \defword{weight matrix} of layer $\ell$ ($p_\ell$ rows for outputs, $p_{\ell-1}$ columns for inputs)
-\item $\bb^{(\ell)} \in \IR^{p_\ell}$ is the \defword{bias vector} of layer $\ell$
-\item $\sigma_\ell: \IR^{p_\ell} \to \IR^{p_\ell}$ is the component-wise activation function of layer $\ell$
+\item Each layer is a standalone function between Euclidean spaces rather than a recurrence relation
+\vfill
+\item Writing $f_\theta = f_L \circ f_{L-1} \circ \cdots \circ f_1$ matches the left-to-right flow of the diagram and aligns directly with matrix multiplication of composed linear maps
 \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Feedforward network in vector form}
+\begin{importantdefinition}[Feedforward neural network -- vector form]
+\label{def:mlp-vector-layer}
+Fix a number of layers $L \in \IN_+$ (the \defword{depth}), an input dimension $p_0 = p \in \IN_+$ and a number of neurons $p_\ell \in \IN_+$ in each layer $\ell \in \{1, \ldots, L\}$ (the layer \defword{widths}). With weight matrix $W^{(\ell)} \in \M_{p_\ell, p_{\ell-1}}$, bias vector $\bb^{(\ell)} \in \IR^{p_\ell}$ and component-wise activation function $\sigma_\ell : \IR \to \IR$, define $f_\ell : \IR^{p_{\ell-1}} \to \IR^{p_\ell}$ by
+\[
+f_\ell(\bu) = \sigma_\ell\big(W^{(\ell)} \bu + \bb^{(\ell)}\big)
+\]
+A \defword{feedforward neural network} (\defword{multi-layer perceptron, MLP}) is the composition $f_\theta = f_L \circ f_{L-1} \circ \cdots \circ f_1 : \IR^{p_0} \to \IR^{p_L}$
 \end{importantdefinition}
+\vfill
+\begin{itemize}
+\item Evaluating $f_\theta$ at $\ba^{(0)} = \bx$ passes through pre-activations $\bz^{(\ell)} = W^{(\ell)} \ba^{(\ell-1)} + \bb^{(\ell)}$ and activations $\ba^{(\ell)} = f_\ell(\ba^{(\ell-1)})$, ending at $\hat{\by} = \ba^{(L)}$
+\item Row $i$ of $W^{(\ell)}$ and $b_i^{(\ell)}$ form neuron $i$ of layer $\ell$ (Definition~\ref{def:single-neuron}); when $L \ge 2$, layers $1, \ldots, L-1$ are called \emph{hidden layers} and layer $L$ is the \emph{output layer}
+\end{itemize}
 \end{frame}
 
 
 \begin{frame}{From single vectors to batch matrices}
-In data science (Units 04 and 05), a dataset of $n$ observations with $p_0 = p$ features is stored as a data matrix $X \in \M_{n, p_0}$ whose \textbf{rows} are transposed observation vectors (in deep learning, a subset of $n$ observations is called a \defword{batch} or \defword{mini-batch}, often denoted $B$, and $X$ is called the \defword{batch input matrix}):
+In data science (Units 04 and 05), a dataset of $n$ observations with $p_0 = p$ features is stored as a data matrix $X \in \M_{n, p_0}$ whose \textbf{rows} are transposed observation vectors (in deep learning, a subset of $n$ observations is called a \defword{batch} or \defword{mini-batch}, often denoted $B$, and $X$ is called the \defword{batch input matrix})
 \[
 X = \begin{pmatrix}
 \bx_1^T \\
@@ -399,25 +465,26 @@ X = \begin{pmatrix}
 \end{pmatrix} \in \M_{n, p_0}
 \]
 \vfill
-For observation $i \in \{1, \ldots, n\}$, the column vector pre-activation in layer 1 is $\bz_i^{(1)} = W^{(1)} \bx_i + \bb^{(1)} \in \IR^{p_1}$. Taking transposes to store outputs as \textbf{rows} gives:
+For observation $i \in \{1, \ldots, n\}$, the column vector pre-activation in layer 1 is $\bz_i^{(1)} = W^{(1)} \bx_i + \bb^{(1)} \in \IR^{p_1}$. Taking transposes to store outputs as \textbf{rows} gives
 \[
 \big(\bz_i^{(1)}\big)^T = \bx_i^T \big(W^{(1)}\big)^T + \big(\bb^{(1)}\big)^T \in \M_{1, p_1}
 \]
 \vfill
-How do we stack all $n$ rows simultaneously into a single matrix equation?
+How do we stack all $n$ rows simultaneously into a single matrix map $F_\ell$?
 \end{frame}
 
 
-\begin{frame}{Batch matrix formulation of an MLP layer}
+\begin{frame}{Feedforward network in batch matrix form}
 \begin{importantdefinition}[Batch matrix forward propagation]
 \label{def:mlp-batch-layer}
-Given a data matrix (batch input matrix) $A^{(0)} = X \in \M_{n, p_0}$ whose $n$ rows are input observations, layer $\ell \in \{1, \ldots, L\}$ computes the pre-activation matrix $Z^{(\ell)} \in \M_{n, p_\ell}$ and activation matrix $A^{(\ell)} \in \M_{n, p_\ell}$ via
+Given $f_\theta = f_L \circ \cdots \circ f_1$ (Definition~\ref{def:mlp-vector-layer}) and $n \in \IN_+$ observations $\bx_1, \ldots, \bx_n \in \IR^{p_0}$, stack their transposes as the rows of $X \in \M_{n, p_0}$. For each $\ell \in \{1, \ldots, L\}$, define $F_\ell : \M_{n, p_{\ell-1}} \to \M_{n, p_\ell}$ by
 \[
-Z^{(\ell)} = A^{(\ell-1)} \big(W^{(\ell)}\big)^T + \11_n \big(\bb^{(\ell)}\big)^T \in \M_{n, p_\ell}, \qquad
-A^{(\ell)} = \sigma_\ell\big(Z^{(\ell)}\big) \in \M_{n, p_\ell}
+F_\ell(A) = \sigma_\ell\!\Big(A \big(W^{(\ell)}\big)^T + \11_n \big(\bb^{(\ell)}\big)^T\Big)
 \]
-where $\11_n = (1, 1, \ldots, 1)^T \in \IR^n$ is the all-ones column vector
+where $\11_n = (1, 1, \ldots, 1)^T \in \IR^n$ is the all-ones column vector. Evaluating all $n$ observations simultaneously is the composition $\hat{Y} = \big(F_L \circ F_{L-1} \circ \cdots \circ F_1\big)(X) \in \M_{n, p_L}$, storing $\hat{\by}_i^T = f_\theta(\bx_i)^T$ in row $i$
 \end{importantdefinition}
+\vfill
+Setting $A^{(0)} = X$, we write $Z^{(\ell)} = A^{(\ell-1)} (W^{(\ell)})^T + \11_n (\bb^{(\ell)})^T \in \M_{n, p_\ell}$ and $A^{(\ell)} = F_\ell(A^{(\ell-1)}) \in \M_{n, p_\ell}$ for the intermediate pre-activation and activation matrices
 \end{frame}
 
 
@@ -518,102 +585,260 @@ $\ell = 3$ & $10 \times 3$ & $2 \times 3$ & $3 \times 2$ & $2 \times 1$ & $10 \t
 \end{frame}
 
 
-\begin{frame}{Example by hand: solving XOR with a 2-layer ReLU network}
-\textbf{Problem:} Evaluate a 2-layer network ($p_0 = 2, p_1 = 2, p_2 = 1$) on all $n = 4$ points of $\{0,1\}^2$ simultaneously, with ReLU hidden activation $\sigma_1(z) = \max(0, z)$ and linear output $\sigma_2(z) = z$:
-\[
-X = \begin{pmatrix} 0 & 0 \\ 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{pmatrix} \in \M_{42}, \quad
-W^{(1)} = \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix} \in \M_{22}, \quad
-\bb^{(1)} = \begin{pmatrix} 0 \\ -1 \end{pmatrix} \in \IR^2
-\]
-\[
-W^{(2)} = \big(\bw^{(2)}\big)^T = \begin{pmatrix} 1 & -2 \end{pmatrix} \in \M_{12}, \quad
-b^{(2)} = 0 \in \IR
-\]
+\begin{frame}{Solving XOR: setup and two-layer network (1/5)}
+Track the four vertices of $\{0, 1\}^2$, where $(0,0), (1,1) \mapsto 0$ and $(1,0), (0,1) \mapsto 1$ (marked with an outer black circle)
 \vfill
-\textbf{Step 1 -- Hidden pre-activations} $Z^{(1)} = X \big(W^{(1)}\big)^T + \11_4 \big(\bb^{(1)}\big)^T$:
-\[
-Z^{(1)} =
-\begin{pmatrix} 0 & 0 \\ 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{pmatrix}
-\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}
-+
-\begin{pmatrix} 1 \\ 1 \\ 1 \\ 1 \end{pmatrix}
-\begin{pmatrix} 0 & -1 \end{pmatrix}
-=
-\begin{pmatrix} 0 & 0 \\ 1 & 1 \\ 1 & 1 \\ 2 & 2 \end{pmatrix}
-+
-\begin{pmatrix} 0 & -1 \\ 0 & -1 \\ 0 & -1 \\ 0 & -1 \end{pmatrix}
-=
-\begin{pmatrix} 0 & -1 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}
-\]
-\end{frame}
-
-
-\begin{frame}{Example by hand: hidden activations and output layer}
-\textbf{Step 2 -- Apply ReLU entrywise} $A^{(1)} = \max\big(0, Z^{(1)}\big)$:
-\[
-A^{(1)} = \max\!\left(0, \begin{pmatrix} 0 & -1 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}\right)
-=
-\begin{pmatrix} 0 & 0 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix} \in \M_{42}
-\]
-\vfill
-\textbf{Step 3 -- Output layer} $\hat{\by} = Z^{(2)} = A^{(1)} \big(W^{(2)}\big)^T + \11_4 b^{(2)}$:
-\[
-\hat{\by} =
-\begin{pmatrix} 0 & 0 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}
-\begin{pmatrix} 1 \\ -2 \end{pmatrix}
-+
-\begin{pmatrix} 0 \\ 0 \\ 0 \\ 0 \end{pmatrix}
-=
-\begin{pmatrix}
-0(1) + 0(-2) \\
-1(1) + 0(-2) \\
-1(1) + 0(-2) \\
-2(1) + 1(-2)
-\end{pmatrix}
-=
-\begin{pmatrix} 0 \\ 1 \\ 1 \\ 0 \end{pmatrix}
-\]
-\vfill
-The 2-layer ReLU network reproduces the exact XOR truth table on all four points!
-\end{frame}
-
-
-\begin{frame}{Geometric interpretation: how the hidden layer untangles XOR}
-Look at the rows of the hidden activation matrix $A^{(1)}$ as coordinates in the hidden space $\IR^2$:
-\begin{gather*}
-\bx_1 = (0,0)^T \mapsto \ba_1^{(1)} = (0,0)^T, \qquad
-\bx_4 = (1,1)^T \mapsto \ba_4^{(1)} = (2,1)^T \\
-\bx_2 = (1,0)^T,\; \bx_3 = (0,1)^T \mapsto (1,0)^T
-\end{gather*}
-\vfill
+\begin{columns}[c]
+\begin{column}{0.38\textwidth}
 \begin{center}
-\begin{tikzpicture}[scale=1.25, auto, >=Latex]
-    % Input space
-    \draw[step=1cm, gray!25, very thin] (-0.3,-0.3) grid (1.4,1.4);
-    \draw[thick, ->] (-0.3,0) -- (1.6,0) node[right, font=\footnotesize] {$x_1$};
-    \draw[thick, ->] (0,-0.3) -- (0,1.6) node[above, font=\footnotesize] {$x_2$};
-    \node[circle, draw, very thick, fill=white, inner sep=2.2pt] at (0,0) {};
-    \fill[blue!80!black] (1,0) circle[radius=2.5pt];
-    \fill[blue!80!black] (0,1) circle[radius=2.5pt];
-    \node[circle, draw, very thick, fill=white, inner sep=2.2pt] at (1,1) {};
-    \node[font=\footnotesize\bfseries] at (0.6, -0.75) {Input space $\bx \in \IR^2$};
-
-    % Arrow
-    \draw[->, ultra thick, UMbrown] (2.1, 0.65) -- node[above, font=\scriptsize\bfseries] {$\operatorname{ReLU}(W^{(1)}\bx+\bb^{(1)})$} (4.4, 0.65);
-
-    % Hidden space
-    \begin{scope}[xshift=5.0cm]
-        \draw[step=1cm, gray!25, very thin] (-0.3,-0.3) grid (2.3,1.4);
-        \draw[thick, ->] (-0.3,0) -- (2.5,0) node[right, font=\footnotesize] {$a_1^{(1)}$};
-        \draw[thick, ->] (0,-0.3) -- (0,1.6) node[above, font=\footnotesize] {$a_2^{(1)}$};
-        \draw[very thick, red!80!black, dashed] (0.5, -0.1) -- (2.3, 0.8) node[right, font=\scriptsize] {$a_1^{(1)} - 2a_2^{(1)} = 0.5$};
-        \node[circle, draw, very thick, fill=white, inner sep=2.2pt] at (0,0) {};
-        \fill[blue!80!black] (1,0) circle[radius=2.8pt] node[below=4pt, font=\scriptsize] {$(1,0)$};
-        \node[circle, draw, very thick, fill=white, inner sep=2.2pt] at (2,1) {};
-        \node[font=\footnotesize\bfseries] at (1.1, -0.75) {Hidden space $\ba^{(1)} \in \IR^2$ (separable!)};
-    \end{scope}
+\begin{tikzpicture}[scale=1.65, >=Latex]
+  \draw[step=1cm, gray!25, very thin] (-0.25,-0.25) grid (1.35,1.35);
+  \draw[thick, ->] (-0.3,0) -- (1.45,0) node[right, font=\footnotesize] {$x_1$};
+  \draw[thick, ->] (0,-0.3) -- (0,1.45) node[above, font=\footnotesize] {$x_2$};
+  \xorpt{0,0}{xorBlue}
+  \node[below left, font=\scriptsize] at (0,0) {$(0,0)$};
+  \xorpt{1,0}{xorMagenta}\xorring{1,0}
+  \node[below, font=\scriptsize, yshift=-5pt] at (1,0) {$(1,0)$};
+  \xorpt{0,1}{xorGreen}\xorring{0,1}
+  \node[left, font=\scriptsize, xshift=-5pt] at (0,1) {$(0,1)$};
+  \xorpt{1,1}{xorGold}
+  \node[above right, font=\scriptsize] at (1,1) {$(1,1)$};
 \end{tikzpicture}
 \end{center}
+\end{column}
+\begin{column}{0.60\textwidth}
+\begin{center}
+\begin{tikzpicture}[scale=0.73, every node/.style={transform shape}, >=Latex]
+  \node[font=\footnotesize\bfseries, align=center] at (0, 2.88) {Input\\$\bx \in \IR^2$};
+  \node[cloud, fill=othercolour!15, minimum width=1.1cm, minimum height=0.72cm] (x1) at (0, 1.15) {$x_1$};
+  \node[cloud, fill=othercolour!15, minimum width=1.1cm, minimum height=0.72cm] (x2) at (0, -1.15) {$x_2$};
+
+  \node[font=\footnotesize\bfseries, align=center] at (3.75, 2.88) {First map $f_1$\\$\sigma_1(z) = \max(0, z)$};
+  \node[draw, rounded corners, thick, fill=yellow!25, minimum width=2.85cm, minimum height=0.82cm, font=\footnotesize] (h1) at (3.75, 1.15) {$a_1^{(1)} = \max(0, x_1 + x_2)$};
+  \node[font=\scriptsize, text=UMbrown, above=2pt of h1] {$b_1^{(1)} = 0$};
+  \node[draw, rounded corners, thick, fill=yellow!25, minimum width=2.85cm, minimum height=0.82cm, font=\footnotesize] (h2) at (3.75, -1.15) {$a_2^{(1)} = \max(0, x_1 + x_2 - 1)$};
+  \node[font=\scriptsize, text=importantcolour, below=2pt of h2] {$b_2^{(1)} = -1$};
+
+  \node[font=\footnotesize\bfseries, align=center] at (8.35, 2.88) {Second map $f_2$\\$\sigma_2(z) = \max(0, z)$};
+  \node[draw, rounded corners, thick, fill=importantcolour!20, minimum width=3.1cm, minimum height=0.82cm, font=\footnotesize] (out) at (8.35, 0) {$\hat{y} = \max(0, 2a_1^{(1)} - 4a_2^{(1)} - 1)$};
+  \node[font=\scriptsize, text=importantcolour, below=2pt of out] {$b^{(2)} = -1$};
+
+  \draw[->, thick] (x1) -- node[above, font=\scriptsize] {$1$} (h1.west);
+  \draw[->, thick] (x2) -- node[below, font=\scriptsize] {$1$} (h2.west);
+  \draw[->, thick] (x1) -- node[pos=0.27, above, sloped, font=\scriptsize] {$1$} (h2.west);
+  \draw[->, thick] (x2) -- node[pos=0.27, below, sloped, font=\scriptsize] {$1$} (h1.west);
+  \draw[->, thick] (h1.east) -- node[above, sloped, font=\scriptsize\bfseries] {$+2$} (out.west);
+  \draw[->, thick, importantcolour] (h2.east) -- node[below, sloped, font=\scriptsize\bfseries] {$-4$} (out.west);
+\end{tikzpicture}
+\end{center}
+\end{column}
+\end{columns}
+\vfill
+Decompose $f_\theta = f_2 \circ f_1$ ($L = 2$, widths $2, 2, 1$) into four steps: first affine map, $\sigma_1$, second affine map and $\sigma_2$
+\end{frame}
+
+
+\begin{frame}{Solving XOR: step 1, first affine transformation (2/5)}
+{\usebeamercolor[fg]{normal text}\renewcommand{\arraystretch}{0.82}\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{4pt}%
+\[
+\bz^{(1)} = W^{(1)} \bx + \bb^{(1)} \qquad
+X = \begin{pmatrix} 0 & 0 \\ 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{pmatrix} \;\;
+W^{(1)} = \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix} \;\;
+\bb^{(1)} = \begin{pmatrix} 0 \\ -1 \end{pmatrix} \qquad
+Z^{(1)} = \begin{pmatrix} 0 & -1 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}
+\]}
+\vfill
+\begin{center}
+\begin{tikzpicture}[scale=1.04, >=Latex]
+  % BEFORE: x in R^2
+  \begin{scope}[shift={(0, -0.35)}]
+    \node[font=\footnotesize\bfseries] at (0.6, 2.08) {Before: $\bx \in \IR^2$};
+    \draw[step=1cm, gray!25, very thin] (-0.25,-0.25) grid (1.35,1.35);
+    \draw[thick, ->] (-0.35,0) -- (1.5,0) node[right, font=\footnotesize] {$x_1$};
+    \draw[thick, ->] (0,-0.35) -- (0,1.45) node[left, font=\footnotesize] {$x_2$};
+    \xorpt{0,0}{xorBlue}
+    \node[below left, font=\scriptsize] at (0,0) {$(0,0)$};
+    \xorpt{1,0}{xorMagenta}\xorring{1,0}
+    \node[below, font=\scriptsize, yshift=-5pt] at (1,0) {$(1,0)$};
+    \xorpt{0,1}{xorGreen}\xorring{0,1}
+    \node[left, font=\scriptsize, xshift=-5pt] at (0,1) {$(0,1)$};
+    \xorpt{1,1}{xorGold}
+    \node[above right, font=\scriptsize] at (1,1) {$(1,1)$};
+  \end{scope}
+
+  % Arrow
+  \draw[->, very thick, UMbrown] (2.25, 0.15) -- node[above, font=\footnotesize\bfseries] {$W^{(1)}\bx + \bb^{(1)}$} (4.45, 0.15);
+
+  % AFTER: z^(1) in R^2
+  \begin{scope}[shift={(5.45, 0)}]
+    \node[font=\footnotesize\bfseries] at (1.0, 1.73) {After: $\bz^{(1)} \in \IR^2$};
+    \draw[step=1cm, gray!25, very thin] (-0.3,-1.2) grid (2.3,1.2);
+    \draw[thick, ->] (-0.35,0) -- (2.45,0) node[right, font=\footnotesize] {$z_1^{(1)}$};
+    \draw[thick, ->] (0,-1.3) -- (0,1.38) node[left, font=\footnotesize] {$z_2^{(1)}$};
+    \draw[thick, UMbrown!75] (-0.2, -1.2) -- (2.22, 1.22);
+    \node[font=\scriptsize, text=UMbrown] at (1.55, -0.82) {$z_2^{(1)} = z_1^{(1)} - 1$};
+    \draw[->, thin, UMbrown!70] (1.28, -0.66) -- (0.68, -0.32);
+    \xorpt{0,-1}{xorBlue}
+    \node[left, font=\scriptsize, xshift=-3pt] at (0,-1) {$(0,-1)$};
+    \xorsplit{1,0}{xorMagenta}{xorGreen}\xorring{1,0}
+    \node[below right, font=\scriptsize, yshift=-2pt, xshift=2pt] at (1,0) {$(1,0)$};
+    \xorpt{2,1}{xorGold}
+    \node[right, font=\scriptsize, xshift=3pt] at (2,1) {$(2,1)$};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+\vfill
+Since $\rank(W^{(1)}) = 1$, all four points collapse onto the line $z_2^{(1)} = z_1^{(1)} - 1$, with $(1, 0)$ trapped between $(0, -1)$ and $(2, 1)$
+\end{frame}
+
+
+\begin{frame}{Solving XOR: step 2, first non-linear function (3/5)}
+{\usebeamercolor[fg]{normal text}\renewcommand{\arraystretch}{0.82}\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{4pt}%
+\[
+\ba^{(1)} = \sigma_1\big(\bz^{(1)}\big) \quad\text{with}\quad \sigma_1(z) = \max(0, z) \qquad\quad
+A^{(1)} = F_1(X) = \max\big(0, Z^{(1)}\big) =
+\begin{pmatrix} 0 & 0 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}
+\]}
+\vfill
+\begin{center}
+\begin{tikzpicture}[scale=1.04, >=Latex]
+  % BEFORE: z^(1) in R^2
+  \begin{scope}[shift={(0, 0)}]
+    \node[font=\footnotesize\bfseries] at (1.0, 1.73) {Before: $\bz^{(1)} \in \IR^2$};
+    \draw[step=1cm, gray!25, very thin] (-0.3,-1.2) grid (2.3,1.2);
+    \draw[thick, ->] (-0.35,0) -- (2.45,0) node[right, font=\footnotesize] {$z_1^{(1)}$};
+    \draw[thick, ->] (0,-1.3) -- (0,1.38) node[left, font=\footnotesize] {$z_2^{(1)}$};
+    \draw[thick, UMbrown!75] (-0.2, -1.2) -- (2.22, 1.22);
+    \xorpt{0,-1}{xorBlue}
+    \node[right, font=\scriptsize, xshift=3pt] at (0,-1) {$(0,-1)$};
+    \xorsplit{1,0}{xorMagenta}{xorGreen}\xorring{1,0}
+    \node[below right, font=\scriptsize, yshift=-2pt, xshift=2pt] at (1,0) {$(1,0)$};
+    \xorpt{2,1}{xorGold}
+    \node[right, font=\scriptsize, xshift=3pt] at (2,1) {$(2,1)$};
+  \end{scope}
+
+  % Arrow
+  \draw[->, very thick, UMbrown] (3.15, 0.05) -- node[above, font=\footnotesize\bfseries] {$\max(0, \bz^{(1)})$} (5.35, 0.05);
+
+  % AFTER: a^(1) in R^2
+  \begin{scope}[shift={(6.35, 0)}]
+    \node[font=\footnotesize\bfseries] at (1.0, 1.73) {After: $\ba^{(1)} = f_1(\bx) \in \IR^2$};
+    \draw[step=1cm, gray!25, very thin] (-0.3,-1.2) grid (2.3,1.2);
+    \draw[thick, ->] (-0.35,0) -- (2.45,0) node[right, font=\footnotesize] {$a_1^{(1)}$};
+    \draw[thick, ->] (0,-1.3) -- (0,1.38) node[left, font=\footnotesize] {$a_2^{(1)}$};
+    \draw[gray!65, dashed, thick] (0,-1) circle[radius=3.5pt];
+    \node[right, font=\scriptsize, text=gray!75, xshift=3pt] at (0,-1) {$(0,-1)$};
+    \draw[->, very thick, xorBlue] (0, -0.82) -- (0, -0.18);
+    \xorpt{0,0}{xorBlue}
+    \node[above left, font=\scriptsize] at (0,0) {$(0,0)$};
+    \xorsplit{1,0}{xorMagenta}{xorGreen}\xorring{1,0}
+    \node[below right, font=\scriptsize, yshift=-2pt, xshift=2pt] at (1,0) {$(1,0)$};
+    \xorpt{2,1}{xorGold}
+    \node[right, font=\scriptsize, xshift=3pt] at (2,1) {$(2,1)$};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+\vfill
+Replacing negative coordinates by $0$ moves $(0, -1)$ up to $(0, 0)$ and fixes $(1, 0)$ and $(2, 1)$, so the three image points are no longer collinear
+\end{frame}
+
+
+\begin{frame}{Solving XOR: step 3, second affine transformation (4/5)}
+{\usebeamercolor[fg]{normal text}\renewcommand{\arraystretch}{0.82}\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{4pt}%
+\[
+z^{(2)} = W^{(2)} \ba^{(1)} + b^{(2)} \qquad
+W^{(2)} = \begin{pmatrix} 2 & -4 \end{pmatrix} \;\;
+b^{(2)} = -1 \qquad
+\bz^{(2)} = A^{(1)}\big(W^{(2)}\big)^T - \11_4 =
+\begin{pmatrix} -1 \\ 1 \\ 1 \\ -1 \end{pmatrix}
+\]}
+\vfill
+\begin{center}
+\begin{tikzpicture}[scale=1.04, >=Latex]
+  % BEFORE: a^(1) in R^2
+  \begin{scope}[shift={(0, 0)}]
+    \node[font=\footnotesize\bfseries] at (1.0, 1.85) {Before: $\ba^{(1)} \in \IR^2$};
+    \draw[step=1cm, gray!25, very thin] (-0.3,-0.6) grid (2.3,1.2);
+    \draw[thick, ->] (-0.35,0) -- (2.45,0) node[right, font=\footnotesize] {$a_1^{(1)}$};
+    \draw[thick, ->] (0,-0.65) -- (0,1.38) node[left, font=\footnotesize] {$a_2^{(1)}$};
+    \draw[dashed, gray!75, thick] (-0.25, -0.125) -- (2.3, 1.15);
+    \draw[dashed, importantcolour, thick] (0.1, -0.2) -- (2.3, 0.9);
+    \node[anchor=west, font=\scriptsize, text=importantcolour] at (0.18, 1.38) {$2a_1^{(1)} - 4a_2^{(1)} - 1 = 0$};
+    \draw[->, thin, importantcolour] (1.18, 1.20) -- (1.42, 0.46);
+    \xorpt{0,0}{xorBlue}
+    \node[above left, font=\scriptsize] at (0,0) {$(0,0)$};
+    \xorsplit{1,0}{xorMagenta}{xorGreen}\xorring{1,0}
+    \node[below right, font=\scriptsize, yshift=-2pt, xshift=2pt] at (1,0) {$(1,0)$};
+    \xorpt{2,1}{xorGold}
+    \node[right, font=\scriptsize, xshift=3pt] at (2,1) {$(2,1)$};
+  \end{scope}
+
+  % Arrow
+  \draw[->, very thick, UMbrown] (3.15, 0.35) -- node[above, font=\footnotesize\bfseries] {$2a_1^{(1)} - 4a_2^{(1)} - 1$} (5.65, 0.35);
+
+  % AFTER: z^(2) in R
+  \begin{scope}[shift={(7.75, 0.35)}]
+    \node[font=\footnotesize\bfseries] at (0, 1.50) {After: $z^{(2)} \in \IR$};
+    \draw[thick, ->] (-1.65, 0) -- (1.75, 0) node[right, font=\footnotesize] {$z^{(2)}$};
+    \foreach \x in {-1, 0, 1} {
+      \draw[thick] (\x, 0.08) -- (\x, -0.08);
+    }
+    \draw[dashed, importantcolour, thick] (0, -0.55) -- (0, 0.65);
+    \node[below, font=\scriptsize] at (0, -0.55) {$0$};
+    \xorsplit{-1,0}{xorBlue}{xorGold}
+    \node[below, font=\scriptsize, yshift=-4pt] at (-1, 0) {$-1$};
+    \xorsplit{1,0}{xorMagenta}{xorGreen}\xorring{1,0}
+    \node[below, font=\scriptsize, yshift=-4pt] at (1, 0) {$+1$};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+\vfill
+Both $(0, 0)$ and $(2, 1)$ lie on $2a_1^{(1)} - 4a_2^{(1)} - 1 = -1$, so they collapse onto $z^{(2)} = -1 < 0$ while $(1, 0)$ maps to $z^{(2)} = +1 > 0$
+\end{frame}
+
+
+\begin{frame}{Solving XOR: step 4, second non-linear function (5/5)}
+{\usebeamercolor[fg]{normal text}\renewcommand{\arraystretch}{0.82}\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{4pt}%
+\[
+\hat{y} = \sigma_2\big(z^{(2)}\big) \quad\text{with}\quad \sigma_2(z) = \max(0, z) \qquad\quad
+\hat{\by} = \big(F_2 \circ F_1\big)(X) = \max\big(0, \bz^{(2)}\big) =
+\begin{pmatrix} 0 \\ 1 \\ 1 \\ 0 \end{pmatrix} = \by
+\]}
+\vfill
+\begin{center}
+\begin{tikzpicture}[scale=1.18, >=Latex]
+  % BEFORE: z^(2) in R
+  \begin{scope}[shift={(0, 0)}]
+    \node[font=\footnotesize\bfseries] at (0, 1.05) {Before: $z^{(2)} \in \IR$};
+    \draw[thick, ->] (-1.55, 0) -- (1.65, 0) node[right, font=\footnotesize] {$z^{(2)}$};
+    \foreach \x/\lbl in {-1/-1, 0/0, 1/+1} {
+      \draw[thick] (\x, 0.08) -- (\x, -0.08);
+      \node[below, font=\scriptsize, yshift=-4pt] at (\x, 0) {$\lbl$};
+    }
+    \xorsplit{-1,0}{xorBlue}{xorGold}
+    \xorsplit{1,0}{xorMagenta}{xorGreen}\xorring{1,0}
+  \end{scope}
+
+  % Arrow
+  \draw[->, very thick, UMbrown] (2.25, 0) -- node[above, font=\footnotesize\bfseries] {$\max(0, z^{(2)})$} (4.55, 0);
+
+  % AFTER: y_hat in R
+  \begin{scope}[shift={(6.55, 0)}]
+    \node[font=\footnotesize\bfseries] at (0, 1.05) {After: $\hat{y} = (f_2 \circ f_1)(\bx) \in \IR$};
+    \draw[thick, ->] (-1.55, 0) -- (1.65, 0) node[right, font=\footnotesize] {$\hat{y}$};
+    \foreach \x/\lbl in {-1/-1, 0/0, 1/1} {
+      \draw[thick] (\x, 0.08) -- (\x, -0.08);
+      \node[below, font=\scriptsize, yshift=-4pt] at (\x, 0) {$\lbl$};
+    }
+    \draw[gray!65, dashed, thick] (-1, 0) circle[radius=3.5pt];
+    \draw[->, very thick, UMbrown] (-0.90, 0.16) to[bend left=38] node[above, font=\scriptsize] {$\sigma_2$} (-0.10, 0.16);
+    \xorsplit{0,0}{xorBlue}{xorGold}
+    \xorsplit{1,0}{xorMagenta}{xorGreen}\xorring{1,0}
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+\vfill
+Applying $\sigma_2(z) = \max(0, z)$ (or the Heaviside function $H$) maps $-1 \mapsto 0$ and fixes $1 \mapsto 1$, so $(f_2 \circ f_1)(\bx)$ realises XOR on $\{0, 1\}^2$
 \end{frame}
 
 
@@ -622,10 +847,10 @@ Look at the rows of the hidden activation matrix $A^{(1)}$ as coordinates in the
 X = matrix(c(0, 0,  1, 0,  0, 1,  1, 1), nrow = 4, byrow = TRUE)
 W1 = matrix(c(1, 1,  1, 1), nrow = 2, byrow = TRUE)
 b1 = c(0, -1);  one_n = rep(1, nrow(X))
-Z1 = X %*% t(W1) + one_n %*% t(b1)
-A1 = pmax(0, Z1)
-y_hat = A1 %*% c(1, -2)
-cbind(X, A1 = A1, y_hat = as.vector(y_hat))
+Z1 = X %*% t(W1) + one_n %*% t(b1);  A1 = pmax(Z1, 0)
+W2 = matrix(c(2, -4), nrow = 1);  b2 = -1
+Z2 = A1 %*% t(W2) + one_n * b2;  y_hat = pmax(Z2, 0)
+cbind(X, A1 = A1, Z2 = as.vector(Z2), y_hat = as.vector(y_hat))
 @
 \end{frame}
 
@@ -826,13 +1051,13 @@ In our XOR example, the hidden pre-activation matrix was
 \[
 Z^{(1)} = \begin{pmatrix} 0 & -1 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}
 \]
-Here column $2$ equals $(\text{column } 1) - \11_4$, so no linear combination of the columns of $Z^{(1)}$ with $\11_4$ could yield $\by = (0, 1, 1, 0)^T$
+Here column $2$ equals $(\text{column } 1) - \11_4$, so no linear combination of the columns of $Z^{(1)}$ with $\11_4$ can separate $\by = (0, 1, 1, 0)^T$
 \vfill
 Applying $\operatorname{ReLU}$ zeroed out only the $-1$ entry in row $1$, producing
 \[
 A^{(1)} = \begin{pmatrix} 0 & 0 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}
 \]
-whose columns span $\by$ (specifically, $\by = A^{(1)}(1, -2)^T$)!
+so $A^{(1)}(2, -4)^T - \11_4 = (-1, 1, 1, -1)^T$ separates the classes and $\operatorname{ReLU}$ yields $\by$ (indeed, $\by = A^{(1)}(1, -2)^T$)
 \end{frame}
 
 
@@ -1457,7 +1682,7 @@ A_tilde = A + diag(3)
 S_rw = diag(1 / rowSums(A_tilde)) %*% A_tilde
 X = matrix(c(2, 0,  0, 6,  4, 0), nrow = 3, byrow = TRUE)
 W = matrix(c(2, -1,  -1, 1), nrow = 2, byrow = TRUE)
-SX = S_rw %*% X;  Z = SX %*% W;  H = pmax(0, Z)
+SX = S_rw %*% X;  Z = SX %*% W;  H = pmax(Z, 0)
 cbind(SX = SX, Z = Z, H = H)
 @
 \end{frame}

@@ -42,10 +42,10 @@ abline(h = c(-1, 0, 1), v = 0, col = "gray70", lty = 2)
 X = matrix(c(0, 0,  1, 0,  0, 1,  1, 1), nrow = 4, byrow = TRUE)
 W1 = matrix(c(1, 1,  1, 1), nrow = 2, byrow = TRUE)
 b1 = c(0, -1);  one_n = rep(1, nrow(X))
-Z1 = X %*% t(W1) + one_n %*% t(b1)
-A1 = pmax(0, Z1)
-y_hat = A1 %*% c(1, -2)
-cbind(X, A1 = A1, y_hat = as.vector(y_hat))
+Z1 = X %*% t(W1) + one_n %*% t(b1);  A1 = pmax(Z1, 0)
+W2 = matrix(c(2, -4), nrow = 1);  b2 = -1
+Z2 = A1 %*% t(W2) + one_n * b2;  y_hat = pmax(Z2, 0)
+cbind(X, A1 = A1, Z2 = as.vector(Z2), y_hat = as.vector(y_hat))
 
 
 ## ----linear-autoencoder-setup-------------------------------------------------
@@ -111,7 +111,7 @@ A_tilde = A + diag(3)
 S_rw = diag(1 / rowSums(A_tilde)) %*% A_tilde
 X = matrix(c(2, 0,  0, 6,  4, 0), nrow = 3, byrow = TRUE)
 W = matrix(c(2, -1,  -1, 1), nrow = 2, byrow = TRUE)
-SX = S_rw %*% X;  Z = SX %*% W;  H = pmax(0, Z)
+SX = S_rw %*% X;  Z = SX %*% W;  H = pmax(Z, 0)
 cbind(SX = SX, Z = Z, H = H)
 
 
