@@ -1261,7 +1261,7 @@ where $P_k = V_k V_k^T \in \M_p$ is the \defword{orthogonal projector} onto $\Sp
 
 
 \begin{frame}{Optimal linear autoencoders recover the PCA subspace}
-\begin{importanttheorem}[Baldi and Hornik, 1989 -- Eckart-Young corollary]
+\begin{theorem}[Baldi and Hornik, 1989 -- Eckart-Young corollary]
 \label{th:baldi-hornik}
 Let $\widetilde{X} \in \M_{np}$ have singular values $\sigma_1 \ge \cdots \ge \sigma_p \ge 0$ and right singular vectors $V = [\bv_1, \ldots, \bv_p] \in \M_p$.
 For any $k < \rank(\widetilde{X})$, consider $\min_{W_1 \in \M_{pk},\; W_2 \in \M_{kp}} \|\widetilde{X} - \widetilde{X} W_1 W_2\|_F^2$.
@@ -1272,7 +1272,7 @@ For any $k < \rank(\widetilde{X})$, consider $\min_{W_1 \in \M_{pk},\; W_2 \in \
 W_1 = V_k C, \qquad W_2 = C^{-1} V_k^T \qquad \text{for any invertible } C \in \GL_k(\IR)
 \]
 \end{enumerate}
-\end{importanttheorem}
+\end{theorem}
 \end{frame}
 
 
