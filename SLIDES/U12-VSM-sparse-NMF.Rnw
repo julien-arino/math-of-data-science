@@ -32,7 +32,7 @@ knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
 \begin{document}
 
 % Set up cross-references and counter persistence
-\setcounter{theorem}{181}
+\setcounter{theorem}{178}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -686,39 +686,6 @@ Furthermore, for $\bx, \by \in \IRplus^p$,
 \end{frame}
 
 
-\begin{frame}[red]{Proof of Proposition~\ref{prop:cosine_properties} (Part 1: scale invariance)}
-Let $\bx, \by \in \IR^p \setminus \{\b0\}$ and let $\alpha, \beta > 0$. Using the bilinearity of the dot product and the positive homogeneity of the Euclidean norm ($\|\alpha \bx\|_2 = |\alpha|\,\|\bx\|_2 = \alpha \|\bx\|_2$ since $\alpha > 0$), we compute
-\begin{align*}
-\mathsf{sim}(\alpha \bx, \beta \by)
-&= \frac{(\alpha \bx) \bullet (\beta \by)}{\|\alpha \bx\|_2 \, \|\beta \by\|_2} \\
-&= \frac{\alpha \beta (\bx \bullet \by)}{(\alpha \|\bx\|_2)(\beta \|\by\|_2)} \\
-&= \frac{\cancel{\alpha \beta}(\bx \bullet \by)}{\cancel{\alpha \beta}\|\bx\|_2 \, \|\by\|_2} \\
-&= \mathsf{sim}(\bx, \by)
-\end{align*}
-\vfill
-(Note: if $\alpha < 0$ and $\beta > 0$, then $|\alpha| = -\alpha$, so $\mathsf{sim}(\alpha\bx, \beta\by) = -\mathsf{sim}(\bx, \by)$)\hfill\qed
-\end{frame}
-
-
-\begin{frame}[red]{Proof of Proposition~\ref{prop:cosine_properties} (Part 2: non-negative vectors)}
-Assume $\bx, \by \in \IRplus^p \setminus \{\b0\}$, so $x_j \ge 0$ and $y_j \ge 0$ for every $j \in \{1, \ldots, p\}$
-\vfill
-\begin{enumerate}
-\item Since the product of two non-negative real numbers is non-negative, $x_j y_j \ge 0$ for all $j = 1, \ldots, p$. Summing over $j$ yields
-\[
-\bx \bullet \by = \sum_{j=1}^p x_j y_j \ge 0
-\]
-Dividing by $\|\bx\|_2 \|\by\|_2 > 0$ and combining with Cauchy-Schwarz gives $0 \le \mathsf{sim}(\bx, \by) \le 1$
-\vfill
-\item Because each summand $x_j y_j$ is non-negative, a sum of non-negative terms $\sum_{j=1}^p x_j y_j$ equals $0$ if and only if \textbf{every individual term is zero}:
-\[
-\mathsf{sim}(\bx, \by) = 0 \iff \sum_{j=1}^p x_j y_j = 0 \iff \forall j \in \{1,\ldots,p\},\; x_j y_j = 0
-\]
-Since $x_j y_j = 0 \iff (x_j = 0 \textrm{ or } y_j = 0)$, there is no index $j$ with both $x_j > 0$ and $y_j > 0$, which means $\mathsf{supp}(\bx) \cap \mathsf{supp}(\by) = \emptyset$ \hfill\qed
-\end{enumerate}
-\end{frame}
-
-
 \begin{frame}{Interpretation of Proposition~\ref{prop:cosine_properties} for text}
 \begin{itemize}
 \item Because bag-of-words and TF-IDF vectors lie in the non-negative orthant $\IRplus^p$, two documents can \textbf{never} have negative cosine similarity ($\theta \in [0, \pi/2]$)
@@ -839,7 +806,7 @@ Why does truncated SVD struggle with interpretability on $X \in \M_{np}(\IRplus)
 \[
 \bu_r \bullet \bu_1 = 0 \quad\textrm{and}\quad \bv_r \bullet \bv_1 = 0
 \]
-\item As proved in Proposition~\ref{prop:cosine_properties}, a non-zero vector orthogonal to a strictly positive vector $\bv_1$ \textbf{must contain both positive and negative entries}!
+\item By Proposition~\ref{prop:cosine_properties}, a non-zero vector orthogonal to a strictly positive vector $\bv_1$ \textbf{must contain both positive and negative entries}!
 \end{itemize}
 \end{frame}
 

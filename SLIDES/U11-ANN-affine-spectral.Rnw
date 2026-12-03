@@ -48,7 +48,6 @@ In this unit, we unify the major threads of the course:
 \item \textbf{Affine maps and hyperplanes} (Unit 06): a single neuron is an affine functional followed by a threshold or activation function
 \item \textbf{Matrix multiplication and rank bounds}: forward propagation is batch matrix multiplication and non-linearity prevents rank collapse
 \item \textbf{SVD and PCA} (Units 04 and 05): linear autoencoders learn orthogonal projections onto principal subspaces
-\item \textbf{Graph matrices and Markov chains} (Units 08 to 10): graph convolutional networks combine left-multiplication by normalised adjacency matrices with right-multiplication by weight matrices
 \end{itemize}
 \end{frame}
 
@@ -243,22 +242,78 @@ tilting the hyperplane normal $\hat{\bw}$ towards $\hat{\bx}_i$!
 \end{frame}
 
 
-\begin{frame}{Worked trace: two perceptron updates to learn OR}
-Let us trace the update rule $\hat{\bw}^{(t+1)} = \hat{\bw}^{(t)} + \eta(y_i - \hat{y}_i)\hat{\bx}_i$ with $\eta = 0.1$ and augmented inputs $\hat{\bx} = (x_1, x_2, 1)^T$, starting from $\hat{\bw}^{(0)} = (0, 0, 0)^T$:
+\begin{frame}{Worked trace: learning OR, setup (1/4)}
+We want a single perceptron to learn the OR gate on $\{0, 1\}^2$ by finding weights $\bw = (w_1, w_2)^T$ and bias $b$, stored together as $\hat{\bw}^{(t)} = \big(w_1^{(t)}, w_2^{(t)}, b^{(t)}\big)^T$
+\vfill
+Each input $\bx = (x_1, x_2)^T$ is augmented to $\hat{\bx} = (x_1, x_2, 1)^T$, and we initialise $\hat{\bw}^{(0)} = (0, 0, 0)^T$ with learning rate $\eta = 0.1$
+\vfill
+For any training pair $(\bx, y)$ at iteration $t$, one perceptron step proceeds in four stages:
+\begin{enumerate}
+\item \textbf{Pre-activation}: compute the inner product $z = \big(\hat{\bw}^{(t)}\big)^T \hat{\bx} = w_1^{(t)} x_1 + w_2^{(t)} x_2 + b^{(t)}$
+\item \textbf{Prediction}: apply the Heaviside step $\hat{y} = H(z)$, which outputs $0$ if $z \le 0$ and $1$ if $z > 0$
+\item \textbf{Error}: compare target and prediction via $e = y - \hat{y} \in \{-1, 0, 1\}$
+\item \textbf{Weight update}: set $\hat{\bw}^{(t+1)} = \hat{\bw}^{(t)} + \eta e \hat{\bx}$ (so $\hat{\bw}^{(t+1)} = \hat{\bw}^{(t)}$ whenever $e = 0$)
+\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Worked trace: learning OR, step 1 (2/4)}
+Starting from $\hat{\bw}^{(0)} = (0, 0, 0)^T$, present the training pair $\bx = (1, 1)^T$ with target $y = 1$, giving $\hat{\bx} = (1, 1, 1)^T$
 \vfill
 \begin{enumerate}
-\item \textbf{Step 1}: Present $\bx = (1, 1)^T$, so $\hat{\bx} = (1, 1, 1)^T$ with target $y = 1$. Since $\big(\hat{\bw}^{(0)}\big)^T \hat{\bx} = 0 \le 0$, we predict $\hat{y} = 0$ (error $y - \hat{y} = 1$):
+\item \textbf{Pre-activation}: take the inner product of $\hat{\bw}^{(0)}$ with $\hat{\bx}$
 \[
-\hat{\bw}^{(1)} = \begin{pmatrix} 0 \\ 0 \\ 0 \end{pmatrix} + 0.1 (1 - 0) \begin{pmatrix} 1 \\ 1 \\ 1 \end{pmatrix} = \begin{pmatrix} 0.1 \\ 0.1 \\ 0.1 \end{pmatrix}
+z = \big(\hat{\bw}^{(0)}\big)^T \hat{\bx} = \begin{pmatrix} 0 & 0 & 0 \end{pmatrix} \begin{pmatrix} 1 \\ 1 \\ 1 \end{pmatrix} = 0 \cdot 1 + 0 \cdot 1 + 0 \cdot 1 = 0
 \]
-\vfill
-\item \textbf{Step 2}: Present $\bx = (0, 0)^T$, so $\hat{\bx} = (0, 0, 1)^T$ with target $y = 0$. Since $\big(\hat{\bw}^{(1)}\big)^T \hat{\bx} = 0.1 > 0$, we predict $\hat{y} = 1$ (error $y - \hat{y} = -1$):
+\item \textbf{Prediction}: since $z = 0 \le 0$, the Heaviside activation returns $\hat{y} = H(0) = 0$
+\item \textbf{Error}: $e = y - \hat{y} = 1 - 0 = 1$ (false negative, so the weights and bias increase)
+\item \textbf{Weight update}: with $\eta = 0.1$ and $e = 1$
 \[
-\hat{\bw}^{(2)} = \begin{pmatrix} 0.1 \\ 0.1 \\ 0.1 \end{pmatrix} + 0.1 (0 - 1) \begin{pmatrix} 0 \\ 0 \\ 1 \end{pmatrix} = \begin{pmatrix} 0.1 \\ 0.1 \\ 0 \end{pmatrix}
+\hat{\bw}^{(1)} = \hat{\bw}^{(0)} + \eta e \hat{\bx} = \begin{pmatrix} 0 \\ 0 \\ 0 \end{pmatrix} + 0.1 (1) \begin{pmatrix} 1 \\ 1 \\ 1 \end{pmatrix} = \begin{pmatrix} 0.1 \\ 0.1 \\ 0.1 \end{pmatrix}
 \]
 \end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Worked trace: learning OR, step 2 (3/4)}
+Using $\hat{\bw}^{(1)} = (0.1, 0.1, 0.1)^T$, present the training pair $\bx = (0, 0)^T$ with target $y = 0$, giving $\hat{\bx} = (0, 0, 1)^T$
 \vfill
-With $\bw = (0.1, 0.1)^T$ and $b = 0$, $H(0.1 x_1 + 0.1 x_2)$ classifies all four OR inputs correctly!
+\begin{enumerate}
+\item \textbf{Pre-activation}: take the inner product of $\hat{\bw}^{(1)}$ with $\hat{\bx}$
+\[
+z = \big(\hat{\bw}^{(1)}\big)^T \hat{\bx} = \begin{pmatrix} 0.1 & 0.1 & 0.1 \end{pmatrix} \begin{pmatrix} 0 \\ 0 \\ 1 \end{pmatrix} = 0.1 \cdot 0 + 0.1 \cdot 0 + 0.1 \cdot 1 = 0.1
+\]
+\item \textbf{Prediction}: since $z = 0.1 > 0$, the Heaviside activation returns $\hat{y} = H(0.1) = 1$
+\item \textbf{Error}: $e = y - \hat{y} = 0 - 1 = -1$ (false positive, so the bias decreases)
+\item \textbf{Weight update}: with $\eta = 0.1$ and $e = -1$
+\[
+\hat{\bw}^{(2)} = \hat{\bw}^{(1)} + \eta e \hat{\bx} = \begin{pmatrix} 0.1 \\ 0.1 \\ 0.1 \end{pmatrix} + 0.1 (-1) \begin{pmatrix} 0 \\ 0 \\ 1 \end{pmatrix} = \begin{pmatrix} 0.1 \\ 0.1 \\ 0 \end{pmatrix}
+\]
+\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Worked trace: learning OR, verification (4/4)}
+After two updates we have $\hat{\bw}^{(2)} = (0.1, 0.1, 0)^T$, i.e., $\bw = (0.1, 0.1)^T$ and $b = 0$, so the pre-activation is
+\[
+z = \big(\hat{\bw}^{(2)}\big)^T \hat{\bx} = 0.1 x_1 + 0.1 x_2 + 0 = 0.1 x_1 + 0.1 x_2
+\]
+\vfill
+Evaluating $\hat{y} = H(z)$ on all four OR inputs gives
+\begin{center}
+\begin{tabular}{cc|c|c|c|c|c}
+\toprule
+$x_1$ & $x_2$ & $\hat{\bx}^T$ & $z = 0.1 x_1 + 0.1 x_2$ & $\hat{y} = H(z)$ & Target $y$ & Error $y - \hat{y}$ \\
+\midrule
+0 & 0 & $(0, 0, 1)$ & $0$ & 0 & 0 & 0 \\
+1 & 0 & $(1, 0, 1)$ & $0.1$ & 1 & 1 & 0 \\
+0 & 1 & $(0, 1, 1)$ & $0.1$ & 1 & 1 & 0 \\
+1 & 1 & $(1, 1, 1)$ & $0.2$ & 1 & 1 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vfill
+Every error is $0$, so no further weight updates occur and the perceptron has learned OR
 \end{frame}
 
 
@@ -356,6 +411,13 @@ To solve non-linearly separable problems, we must \defword{compose} multiple lay
 \end{frame}
 
 
+\begin{frame}{Recall from Unit 06}
+\begin{center}
+{\large We had already seen in \textbf{Unit 06} (linear classification) that XOR is not linearly separable}
+\end{center}
+\end{frame}
+
+
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
 \SSsubsection{Multi-layer feedforward networks (MLPs) in vector and batch matrix form}
@@ -413,6 +475,262 @@ To solve non-linearly separable problems, we must \defword{compose} multiple lay
     \node[font=\small, text=UMbrown] at (11.1, -2.9) {$W^{(L)} \in \M_{p_L, p_{L-1}},\; \bb^{(L)} \in \IR^{p_L}$};
 \end{tikzpicture}
 \end{center}
+\end{frame}
+
+
+\begin{frame}{Solving XOR: setup and two-layer network (1/5)}
+Track the four vertices of $\{0, 1\}^2$, where $(0,0), (1,1) \mapsto 0$ and $(1,0), (0,1) \mapsto 1$ (marked with an outer black circle)
+\vfill
+\begin{columns}[c]
+\begin{column}{0.38\textwidth}
+\begin{center}
+\begin{tikzpicture}[scale=1.65, >=Latex]
+  \draw[step=1cm, gray!25, very thin] (-0.25,-0.25) grid (1.35,1.35);
+  \draw[thick, ->] (-0.3,0) -- (1.45,0) node[right, font=\footnotesize] {$x_1$};
+  \draw[thick, ->] (0,-0.3) -- (0,1.45) node[above, font=\footnotesize] {$x_2$};
+  \xorpt{0,0}{xorBlue}
+  \node[below left, font=\scriptsize] at (0,0) {$(0,0)$};
+  \xorpt{1,0}{xorMagenta}\xorring{1,0}
+  \node[below, font=\scriptsize, yshift=-5pt] at (1,0) {$(1,0)$};
+  \xorpt{0,1}{xorGreen}\xorring{0,1}
+  \node[left, font=\scriptsize, xshift=-5pt] at (0,1) {$(0,1)$};
+  \xorpt{1,1}{xorGold}
+  \node[above right, font=\scriptsize] at (1,1) {$(1,1)$};
+\end{tikzpicture}
+\end{center}
+\end{column}
+\begin{column}{0.60\textwidth}
+\begin{center}
+\begin{tikzpicture}[scale=0.73, every node/.style={transform shape}, >=Latex]
+  \node[font=\footnotesize\bfseries, align=center] at (0, 2.88) {Input\\$\bx \in \IR^2$};
+  \node[cloud, fill=othercolour!15, minimum width=1.1cm, minimum height=0.72cm] (x1) at (0, 1.15) {$x_1$};
+  \node[cloud, fill=othercolour!15, minimum width=1.1cm, minimum height=0.72cm] (x2) at (0, -1.15) {$x_2$};
+
+  \node[font=\footnotesize\bfseries, align=center] at (3.75, 2.88) {First map $f_1$\\$\sigma_1(z) = \max(0, z)$};
+  \node[draw, rounded corners, thick, fill=yellow!25, minimum width=2.85cm, minimum height=0.82cm, font=\footnotesize] (h1) at (3.75, 1.15) {$a_1^{(1)} = \max(0, x_1 + x_2)$};
+  \node[font=\scriptsize, text=UMbrown, above=2pt of h1] {$b_1^{(1)} = 0$};
+  \node[draw, rounded corners, thick, fill=yellow!25, minimum width=2.85cm, minimum height=0.82cm, font=\footnotesize] (h2) at (3.75, -1.15) {$a_2^{(1)} = \max(0, x_1 + x_2 - 1)$};
+  \node[font=\scriptsize, text=importantcolour, below=2pt of h2] {$b_2^{(1)} = -1$};
+
+  \node[font=\footnotesize\bfseries, align=center] at (8.35, 2.88) {Second map $f_2$\\$\sigma_2(z) = \max(0, z)$};
+  \node[draw, rounded corners, thick, fill=importantcolour!20, minimum width=3.1cm, minimum height=0.82cm, font=\footnotesize] (out) at (8.35, 0) {$\hat{y} = \max(0, 2a_1^{(1)} - 4a_2^{(1)} - 1)$};
+  \node[font=\scriptsize, text=importantcolour, below=2pt of out] {$b^{(2)} = -1$};
+
+  \draw[->, thick] (x1) -- node[above, font=\scriptsize] {$1$} (h1.west);
+  \draw[->, thick] (x2) -- node[below, font=\scriptsize] {$1$} (h2.west);
+  \draw[->, thick] (x1) -- node[pos=0.27, above, sloped, font=\scriptsize] {$1$} (h2.west);
+  \draw[->, thick] (x2) -- node[pos=0.27, below, sloped, font=\scriptsize] {$1$} (h1.west);
+  \draw[->, thick] (h1.east) -- node[above, sloped, font=\scriptsize\bfseries] {$+2$} (out.west);
+  \draw[->, thick, importantcolour] (h2.east) -- node[below, sloped, font=\scriptsize\bfseries] {$-4$} (out.west);
+\end{tikzpicture}
+\end{center}
+\end{column}
+\end{columns}
+\vfill
+Decompose $f_2 \circ f_1$ ($L = 2$, layer sizes $2, 2, 1$) into four steps: first affine map, $\sigma_1$, second affine map and $\sigma_2$
+\end{frame}
+
+
+\begin{frame}{Solving XOR: step 1, first affine transformation (2/5)}
+{\usebeamercolor[fg]{normal text}\renewcommand{\arraystretch}{0.82}\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{4pt}%
+\[
+\bz^{(1)} = W^{(1)} \bx + \bb^{(1)} \qquad
+X = \begin{pmatrix} 0 & 0 \\ 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{pmatrix} \;\;
+W^{(1)} = \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix} \;\;
+\bb^{(1)} = \begin{pmatrix} 0 \\ -1 \end{pmatrix} \qquad
+Z^{(1)} = \begin{pmatrix} 0 & -1 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}
+\]}
+\vfill
+\begin{center}
+\begin{tikzpicture}[scale=1.04, >=Latex]
+  % BEFORE: x in R^2
+  \begin{scope}[shift={(0, -0.35)}]
+    \node[font=\footnotesize\bfseries] at (0.6, 2.08) {Before: $\bx \in \IR^2$};
+    \draw[step=1cm, gray!25, very thin] (-0.25,-0.25) grid (1.35,1.35);
+    \draw[thick, ->] (-0.35,0) -- (1.5,0) node[right, font=\footnotesize] {$x_1$};
+    \draw[thick, ->] (0,-0.35) -- (0,1.45) node[left, font=\footnotesize] {$x_2$};
+    \xorpt{0,0}{xorBlue}
+    \node[below left, font=\scriptsize] at (0,0) {$(0,0)$};
+    \xorpt{1,0}{xorMagenta}\xorring{1,0}
+    \node[below, font=\scriptsize, yshift=-5pt] at (1,0) {$(1,0)$};
+    \xorpt{0,1}{xorGreen}\xorring{0,1}
+    \node[left, font=\scriptsize, xshift=-5pt] at (0,1) {$(0,1)$};
+    \xorpt{1,1}{xorGold}
+    \node[above right, font=\scriptsize] at (1,1) {$(1,1)$};
+  \end{scope}
+
+  % Arrow
+  \draw[->, very thick, UMbrown] (2.25, 0.15) -- node[above, font=\footnotesize\bfseries] {$W^{(1)}\bx + \bb^{(1)}$} (4.45, 0.15);
+
+  % AFTER: z^(1) in R^2
+  \begin{scope}[shift={(5.45, 0)}]
+    \node[font=\footnotesize\bfseries] at (1.0, 1.73) {After: $\bz^{(1)} \in \IR^2$};
+    \draw[step=1cm, gray!25, very thin] (-0.3,-1.2) grid (2.3,1.2);
+    \draw[thick, ->] (-0.35,0) -- (2.45,0) node[right, font=\footnotesize] {$z_1^{(1)}$};
+    \draw[thick, ->] (0,-1.3) -- (0,1.38) node[left, font=\footnotesize] {$z_2^{(1)}$};
+    \draw[thick, UMbrown!75] (-0.2, -1.2) -- (2.22, 1.22);
+    \node[font=\scriptsize, text=UMbrown] at (1.55, -0.82) {$z_2^{(1)} = z_1^{(1)} - 1$};
+    \draw[->, thin, UMbrown!70] (1.28, -0.66) -- (0.68, -0.32);
+    \xorpt{0,-1}{xorBlue}
+    \node[left, font=\scriptsize, xshift=-3pt] at (0,-1) {$(0,-1)$};
+    \xorsplit{1,0}{xorMagenta}{xorGreen}\xorring{1,0}
+    \node[below right, font=\scriptsize, yshift=-2pt, xshift=2pt] at (1,0) {$(1,0)$};
+    \xorpt{2,1}{xorGold}
+    \node[right, font=\scriptsize, xshift=3pt] at (2,1) {$(2,1)$};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+\vfill
+Since $\rank(W^{(1)}) = 1$, all four points collapse onto the line $z_2^{(1)} = z_1^{(1)} - 1$, with $(1, 0)$ trapped between $(0, -1)$ and $(2, 1)$
+\end{frame}
+
+
+\begin{frame}{Solving XOR: step 2, first non-linear function (3/5)}
+{\usebeamercolor[fg]{normal text}\renewcommand{\arraystretch}{0.82}\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{4pt}%
+\[
+\ba^{(1)} = \sigma_1\big(\bz^{(1)}\big) \quad\text{with}\quad \sigma_1(z) = \max(0, z) \qquad\quad
+A^{(1)} = \max\big(0, Z^{(1)}\big) =
+\begin{pmatrix} 0 & 0 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}
+\]}
+\vfill
+\begin{center}
+\begin{tikzpicture}[scale=1.04, >=Latex]
+  % BEFORE: z^(1) in R^2
+  \begin{scope}[shift={(0, 0)}]
+    \node[font=\footnotesize\bfseries] at (1.0, 1.73) {Before: $\bz^{(1)} \in \IR^2$};
+    \draw[step=1cm, gray!25, very thin] (-0.3,-1.2) grid (2.3,1.2);
+    \draw[thick, ->] (-0.35,0) -- (2.45,0) node[right, font=\footnotesize] {$z_1^{(1)}$};
+    \draw[thick, ->] (0,-1.3) -- (0,1.38) node[left, font=\footnotesize] {$z_2^{(1)}$};
+    \draw[thick, UMbrown!75] (-0.2, -1.2) -- (2.22, 1.22);
+    \xorpt{0,-1}{xorBlue}
+    \node[right, font=\scriptsize, xshift=3pt] at (0,-1) {$(0,-1)$};
+    \xorsplit{1,0}{xorMagenta}{xorGreen}\xorring{1,0}
+    \node[below right, font=\scriptsize, yshift=-2pt, xshift=2pt] at (1,0) {$(1,0)$};
+    \xorpt{2,1}{xorGold}
+    \node[right, font=\scriptsize, xshift=3pt] at (2,1) {$(2,1)$};
+  \end{scope}
+
+  % Arrow
+  \draw[->, very thick, UMbrown] (3.15, 0.05) -- node[above, font=\footnotesize\bfseries] {$\max(0, \bz^{(1)})$} (5.35, 0.05);
+
+  % AFTER: a^(1) in R^2
+  \begin{scope}[shift={(6.35, 0)}]
+    \node[font=\footnotesize\bfseries] at (1.0, 1.73) {After: $\ba^{(1)} = f_1(\bx) \in \IR^2$};
+    \draw[step=1cm, gray!25, very thin] (-0.3,-1.2) grid (2.3,1.2);
+    \draw[thick, ->] (-0.35,0) -- (2.45,0) node[right, font=\footnotesize] {$a_1^{(1)}$};
+    \draw[thick, ->] (0,-1.3) -- (0,1.38) node[left, font=\footnotesize] {$a_2^{(1)}$};
+    \draw[gray!65, dashed, thick] (0,-1) circle[radius=3.5pt];
+    \node[right, font=\scriptsize, text=gray!75, xshift=3pt] at (0,-1) {$(0,-1)$};
+    \draw[->, very thick, xorBlue] (0, -0.82) -- (0, -0.18);
+    \xorpt{0,0}{xorBlue}
+    \node[above left, font=\scriptsize] at (0,0) {$(0,0)$};
+    \xorsplit{1,0}{xorMagenta}{xorGreen}\xorring{1,0}
+    \node[below right, font=\scriptsize, yshift=-2pt, xshift=2pt] at (1,0) {$(1,0)$};
+    \xorpt{2,1}{xorGold}
+    \node[right, font=\scriptsize, xshift=3pt] at (2,1) {$(2,1)$};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+\vfill
+Replacing negative coordinates by $0$ moves $(0, -1)$ up to $(0, 0)$ and fixes $(1, 0)$ and $(2, 1)$, so the three image points are no longer collinear
+\end{frame}
+
+
+\begin{frame}{Solving XOR: step 3, second affine transformation (4/5)}
+{\usebeamercolor[fg]{normal text}\renewcommand{\arraystretch}{0.82}\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{4pt}%
+\[
+z^{(2)} = W^{(2)} \ba^{(1)} + b^{(2)} \qquad
+W^{(2)} = \begin{pmatrix} 2 & -4 \end{pmatrix} \;\;
+b^{(2)} = -1 \qquad
+\bz^{(2)} = \begin{pmatrix} -1 \\ 1 \\ 1 \\ -1 \end{pmatrix}
+\]}
+\vfill
+\begin{center}
+\begin{tikzpicture}[scale=1.04, >=Latex]
+  % BEFORE: a^(1) in R^2
+  \begin{scope}[shift={(0, 0)}]
+    \node[font=\footnotesize\bfseries] at (1.0, 1.85) {Before: $\ba^{(1)} \in \IR^2$};
+    \draw[step=1cm, gray!25, very thin] (-0.3,-0.6) grid (2.3,1.2);
+    \draw[thick, ->] (-0.35,0) -- (2.45,0) node[right, font=\footnotesize] {$a_1^{(1)}$};
+    \draw[thick, ->] (0,-0.65) -- (0,1.38) node[left, font=\footnotesize] {$a_2^{(1)}$};
+    \draw[dashed, gray!75, thick] (-0.25, -0.125) -- (2.3, 1.15);
+    \draw[dashed, importantcolour, thick] (0.1, -0.2) -- (2.3, 0.9);
+    \node[anchor=west, font=\scriptsize, text=importantcolour] at (0.18, 1.38) {$2a_1^{(1)} - 4a_2^{(1)} - 1 = 0$};
+    \draw[->, thin, importantcolour] (1.18, 1.20) -- (1.42, 0.46);
+    \xorpt{0,0}{xorBlue}
+    \node[above left, font=\scriptsize] at (0,0) {$(0,0)$};
+    \xorsplit{1,0}{xorMagenta}{xorGreen}\xorring{1,0}
+    \node[below right, font=\scriptsize, yshift=-2pt, xshift=2pt] at (1,0) {$(1,0)$};
+    \xorpt{2,1}{xorGold}
+    \node[right, font=\scriptsize, xshift=3pt] at (2,1) {$(2,1)$};
+  \end{scope}
+
+  % Arrow
+  \draw[->, very thick, UMbrown] (3.15, 0.35) -- node[above, font=\footnotesize\bfseries] {$2a_1^{(1)} - 4a_2^{(1)} - 1$} (5.65, 0.35);
+
+  % AFTER: z^(2) in R
+  \begin{scope}[shift={(7.75, 0.35)}]
+    \node[font=\footnotesize\bfseries] at (0, 1.50) {After: $z^{(2)} \in \IR$};
+    \draw[thick, ->] (-1.65, 0) -- (1.75, 0) node[right, font=\footnotesize] {$z^{(2)}$};
+    \foreach \x in {-1, 0, 1} {
+      \draw[thick] (\x, 0.08) -- (\x, -0.08);
+    }
+    \draw[dashed, importantcolour, thick] (0, -0.55) -- (0, 0.65);
+    \node[below, font=\scriptsize] at (0, -0.55) {$0$};
+    \xorsplit{-1,0}{xorBlue}{xorGold}
+    \node[below, font=\scriptsize, yshift=-4pt] at (-1, 0) {$-1$};
+    \xorsplit{1,0}{xorMagenta}{xorGreen}\xorring{1,0}
+    \node[below, font=\scriptsize, yshift=-4pt] at (1, 0) {$+1$};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+\vfill
+Both $(0, 0)$ and $(2, 1)$ lie on $2a_1^{(1)} - 4a_2^{(1)} - 1 = -1$, so they collapse onto $z^{(2)} = -1 < 0$ while $(1, 0)$ maps to $z^{(2)} = +1 > 0$
+\end{frame}
+
+
+\begin{frame}{Solving XOR: step 4, second non-linear function (5/5)}
+{\usebeamercolor[fg]{normal text}\renewcommand{\arraystretch}{0.82}\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{4pt}%
+\[
+\hat{y} = \sigma_2\big(z^{(2)}\big) \quad\text{with}\quad \sigma_2(z) = \max(0, z) \qquad\quad
+\hat{\by} = \max\big(0, \bz^{(2)}\big) =
+\begin{pmatrix} 0 \\ 1 \\ 1 \\ 0 \end{pmatrix} = \by
+\]}
+\vfill
+\begin{center}
+\begin{tikzpicture}[scale=1.18, >=Latex]
+  % BEFORE: z^(2) in R
+  \begin{scope}[shift={(0, 0)}]
+    \node[font=\footnotesize\bfseries] at (0, 1.05) {Before: $z^{(2)} \in \IR$};
+    \draw[thick, ->] (-1.55, 0) -- (1.65, 0) node[right, font=\footnotesize] {$z^{(2)}$};
+    \foreach \x/\lbl in {-1/-1, 0/0, 1/+1} {
+      \draw[thick] (\x, 0.08) -- (\x, -0.08);
+      \node[below, font=\scriptsize, yshift=-4pt] at (\x, 0) {$\lbl$};
+    }
+    \xorsplit{-1,0}{xorBlue}{xorGold}
+    \xorsplit{1,0}{xorMagenta}{xorGreen}\xorring{1,0}
+  \end{scope}
+
+  % Arrow
+  \draw[->, very thick, UMbrown] (2.25, 0) -- node[above, font=\footnotesize\bfseries] {$\max(0, z^{(2)})$} (4.55, 0);
+
+  % AFTER: y_hat in R
+  \begin{scope}[shift={(6.55, 0)}]
+    \node[font=\footnotesize\bfseries] at (0, 1.05) {After: $\hat{y} = (f_2 \circ f_1)(\bx) \in \IR$};
+    \draw[thick, ->] (-1.55, 0) -- (1.65, 0) node[right, font=\footnotesize] {$\hat{y}$};
+    \foreach \x/\lbl in {-1/-1, 0/0, 1/1} {
+      \draw[thick] (\x, 0.08) -- (\x, -0.08);
+      \node[below, font=\scriptsize, yshift=-4pt] at (\x, 0) {$\lbl$};
+    }
+    \draw[gray!65, dashed, thick] (-1, 0) circle[radius=3.5pt];
+    \draw[->, very thick, UMbrown] (-0.90, 0.16) to[bend left=38] node[above, font=\scriptsize] {$\sigma_2$} (-0.10, 0.16);
+    \xorsplit{0,0}{xorBlue}{xorGold}
+    \xorsplit{1,0}{xorMagenta}{xorGreen}\xorring{1,0}
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+\vfill
+Applying $\sigma_2(z) = \max(0, z)$ (or the Heaviside function $H$) maps $-1 \mapsto 0$ and fixes $1 \mapsto 1$, so $(f_2 \circ f_1)(\bx)$ realises XOR on $\{0, 1\}^2$
 \end{frame}
 
 
@@ -485,6 +803,48 @@ where $\11_n = (1, 1, \ldots, 1)^T \in \IR^n$ is the all-ones column vector. Eva
 \end{importantdefinition}
 \vfill
 Setting $A^{(0)} = X$, we write $Z^{(\ell)} = A^{(\ell-1)} (W^{(\ell)})^T + \11_n (\bb^{(\ell)})^T \in \M_{n, p_\ell}$ and $A^{(\ell)} = F_\ell(A^{(\ell-1)}) \in \M_{n, p_\ell}$ for the intermediate pre-activation and activation matrices
+\end{frame}
+
+
+\begin{frame}{Example: XOR in batch matrix form, layer 1 (1/2)}
+Reuse the ReLU XOR network ($n = 4$, $p_0 = p_1 = 2$, $\sigma_1(z) = \max(0, z)$) on $X \in \M_{4,2}$ to compute $Z^{(1)} = X\big(W^{(1)}\big)^T + \11_4\big(\bb^{(1)}\big)^T$ and $A^{(1)} = \sigma_1\!\big(Z^{(1)}\big)$
+\vfill
+\begin{align*}
+Z^{(1)}
+&= \underbrace{\begin{pmatrix} 0 & 0 \\ 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{pmatrix}}_{X}
+   \underbrace{\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}}_{(W^{(1)})^T}
+   + \underbrace{\begin{pmatrix} 1 \\ 1 \\ 1 \\ 1 \end{pmatrix}}_{\11_4}
+     \underbrace{\begin{pmatrix} 0 & -1 \end{pmatrix}}_{(\bb^{(1)})^T} \\[4pt]
+&= \begin{pmatrix} 0 & 0 \\ 1 & 1 \\ 1 & 1 \\ 2 & 2 \end{pmatrix}
+   + \begin{pmatrix} 0 & -1 \\ 0 & -1 \\ 0 & -1 \\ 0 & -1 \end{pmatrix}
+ = \begin{pmatrix} 0 & -1 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}
+   \;\xrightarrow{\;\sigma_1\;}\;
+   A^{(1)} = \begin{pmatrix} 0 & 0 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}
+\end{align*}
+\vfill
+Row $i$ of $A^{(1)}$ stores the hidden representation $\big(\ba_i^{(1)}\big)^T = f_1(\bx_i)^T$ of input $\bx_i$
+\end{frame}
+
+
+\begin{frame}{Example: XOR in batch matrix form, layer 2 (2/2)}
+For the output layer ($p_2 = 1$, $\sigma_2(z) = \max(0, z)$), we have $W^{(2)} = (2, -4)$ and $\bb^{(2)} = (-1)$, so $\big(W^{(2)}\big)^T = (2, -4)^T$
+\vfill
+The output pre-activation matrix $Z^{(2)} = A^{(1)}\big(W^{(2)}\big)^T + \11_4\big(\bb^{(2)}\big)^T \in \M_{4,1}$ is
+\[
+Z^{(2)}
+= \underbrace{\begin{pmatrix} 0 & 0 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}}_{A^{(1)}}
+  \underbrace{\begin{pmatrix} 2 \\ -4 \end{pmatrix}}_{(W^{(2)})^T}
+  + \underbrace{\begin{pmatrix} 1 \\ 1 \\ 1 \\ 1 \end{pmatrix}}_{\11_4}
+    \underbrace{\begin{pmatrix} -1 \end{pmatrix}}_{(\bb^{(2)})^T}
+= \begin{pmatrix} 0 \\ 2 \\ 2 \\ 0 \end{pmatrix}
+  + \begin{pmatrix} -1 \\ -1 \\ -1 \\ -1 \end{pmatrix}
+= \begin{pmatrix} -1 \\ 1 \\ 1 \\ -1 \end{pmatrix}
+\]
+\vfill
+Applying $\sigma_2(z) = \max(0, z)$ entrywise yields all four XOR predictions at once
+\[
+\hat{Y} = A^{(2)} = F_2\big(A^{(1)}\big) = \sigma_2\!\big(Z^{(2)}\big) = \begin{pmatrix} 0 \\ 1 \\ 1 \\ 0 \end{pmatrix}
+\]
 \end{frame}
 
 
@@ -585,263 +945,6 @@ $\ell = 3$ & $10 \times 3$ & $2 \times 3$ & $3 \times 2$ & $2 \times 1$ & $10 \t
 \end{frame}
 
 
-\begin{frame}{Solving XOR: setup and two-layer network (1/5)}
-Track the four vertices of $\{0, 1\}^2$, where $(0,0), (1,1) \mapsto 0$ and $(1,0), (0,1) \mapsto 1$ (marked with an outer black circle)
-\vfill
-\begin{columns}[c]
-\begin{column}{0.38\textwidth}
-\begin{center}
-\begin{tikzpicture}[scale=1.65, >=Latex]
-  \draw[step=1cm, gray!25, very thin] (-0.25,-0.25) grid (1.35,1.35);
-  \draw[thick, ->] (-0.3,0) -- (1.45,0) node[right, font=\footnotesize] {$x_1$};
-  \draw[thick, ->] (0,-0.3) -- (0,1.45) node[above, font=\footnotesize] {$x_2$};
-  \xorpt{0,0}{xorBlue}
-  \node[below left, font=\scriptsize] at (0,0) {$(0,0)$};
-  \xorpt{1,0}{xorMagenta}\xorring{1,0}
-  \node[below, font=\scriptsize, yshift=-5pt] at (1,0) {$(1,0)$};
-  \xorpt{0,1}{xorGreen}\xorring{0,1}
-  \node[left, font=\scriptsize, xshift=-5pt] at (0,1) {$(0,1)$};
-  \xorpt{1,1}{xorGold}
-  \node[above right, font=\scriptsize] at (1,1) {$(1,1)$};
-\end{tikzpicture}
-\end{center}
-\end{column}
-\begin{column}{0.60\textwidth}
-\begin{center}
-\begin{tikzpicture}[scale=0.73, every node/.style={transform shape}, >=Latex]
-  \node[font=\footnotesize\bfseries, align=center] at (0, 2.88) {Input\\$\bx \in \IR^2$};
-  \node[cloud, fill=othercolour!15, minimum width=1.1cm, minimum height=0.72cm] (x1) at (0, 1.15) {$x_1$};
-  \node[cloud, fill=othercolour!15, minimum width=1.1cm, minimum height=0.72cm] (x2) at (0, -1.15) {$x_2$};
-
-  \node[font=\footnotesize\bfseries, align=center] at (3.75, 2.88) {First map $f_1$\\$\sigma_1(z) = \max(0, z)$};
-  \node[draw, rounded corners, thick, fill=yellow!25, minimum width=2.85cm, minimum height=0.82cm, font=\footnotesize] (h1) at (3.75, 1.15) {$a_1^{(1)} = \max(0, x_1 + x_2)$};
-  \node[font=\scriptsize, text=UMbrown, above=2pt of h1] {$b_1^{(1)} = 0$};
-  \node[draw, rounded corners, thick, fill=yellow!25, minimum width=2.85cm, minimum height=0.82cm, font=\footnotesize] (h2) at (3.75, -1.15) {$a_2^{(1)} = \max(0, x_1 + x_2 - 1)$};
-  \node[font=\scriptsize, text=importantcolour, below=2pt of h2] {$b_2^{(1)} = -1$};
-
-  \node[font=\footnotesize\bfseries, align=center] at (8.35, 2.88) {Second map $f_2$\\$\sigma_2(z) = \max(0, z)$};
-  \node[draw, rounded corners, thick, fill=importantcolour!20, minimum width=3.1cm, minimum height=0.82cm, font=\footnotesize] (out) at (8.35, 0) {$\hat{y} = \max(0, 2a_1^{(1)} - 4a_2^{(1)} - 1)$};
-  \node[font=\scriptsize, text=importantcolour, below=2pt of out] {$b^{(2)} = -1$};
-
-  \draw[->, thick] (x1) -- node[above, font=\scriptsize] {$1$} (h1.west);
-  \draw[->, thick] (x2) -- node[below, font=\scriptsize] {$1$} (h2.west);
-  \draw[->, thick] (x1) -- node[pos=0.27, above, sloped, font=\scriptsize] {$1$} (h2.west);
-  \draw[->, thick] (x2) -- node[pos=0.27, below, sloped, font=\scriptsize] {$1$} (h1.west);
-  \draw[->, thick] (h1.east) -- node[above, sloped, font=\scriptsize\bfseries] {$+2$} (out.west);
-  \draw[->, thick, importantcolour] (h2.east) -- node[below, sloped, font=\scriptsize\bfseries] {$-4$} (out.west);
-\end{tikzpicture}
-\end{center}
-\end{column}
-\end{columns}
-\vfill
-Decompose $f_\theta = f_2 \circ f_1$ ($L = 2$, widths $2, 2, 1$) into four steps: first affine map, $\sigma_1$, second affine map and $\sigma_2$
-\end{frame}
-
-
-\begin{frame}{Solving XOR: step 1, first affine transformation (2/5)}
-{\usebeamercolor[fg]{normal text}\renewcommand{\arraystretch}{0.82}\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{4pt}%
-\[
-\bz^{(1)} = W^{(1)} \bx + \bb^{(1)} \qquad
-X = \begin{pmatrix} 0 & 0 \\ 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{pmatrix} \;\;
-W^{(1)} = \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix} \;\;
-\bb^{(1)} = \begin{pmatrix} 0 \\ -1 \end{pmatrix} \qquad
-Z^{(1)} = \begin{pmatrix} 0 & -1 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}
-\]}
-\vfill
-\begin{center}
-\begin{tikzpicture}[scale=1.04, >=Latex]
-  % BEFORE: x in R^2
-  \begin{scope}[shift={(0, -0.35)}]
-    \node[font=\footnotesize\bfseries] at (0.6, 2.08) {Before: $\bx \in \IR^2$};
-    \draw[step=1cm, gray!25, very thin] (-0.25,-0.25) grid (1.35,1.35);
-    \draw[thick, ->] (-0.35,0) -- (1.5,0) node[right, font=\footnotesize] {$x_1$};
-    \draw[thick, ->] (0,-0.35) -- (0,1.45) node[left, font=\footnotesize] {$x_2$};
-    \xorpt{0,0}{xorBlue}
-    \node[below left, font=\scriptsize] at (0,0) {$(0,0)$};
-    \xorpt{1,0}{xorMagenta}\xorring{1,0}
-    \node[below, font=\scriptsize, yshift=-5pt] at (1,0) {$(1,0)$};
-    \xorpt{0,1}{xorGreen}\xorring{0,1}
-    \node[left, font=\scriptsize, xshift=-5pt] at (0,1) {$(0,1)$};
-    \xorpt{1,1}{xorGold}
-    \node[above right, font=\scriptsize] at (1,1) {$(1,1)$};
-  \end{scope}
-
-  % Arrow
-  \draw[->, very thick, UMbrown] (2.25, 0.15) -- node[above, font=\footnotesize\bfseries] {$W^{(1)}\bx + \bb^{(1)}$} (4.45, 0.15);
-
-  % AFTER: z^(1) in R^2
-  \begin{scope}[shift={(5.45, 0)}]
-    \node[font=\footnotesize\bfseries] at (1.0, 1.73) {After: $\bz^{(1)} \in \IR^2$};
-    \draw[step=1cm, gray!25, very thin] (-0.3,-1.2) grid (2.3,1.2);
-    \draw[thick, ->] (-0.35,0) -- (2.45,0) node[right, font=\footnotesize] {$z_1^{(1)}$};
-    \draw[thick, ->] (0,-1.3) -- (0,1.38) node[left, font=\footnotesize] {$z_2^{(1)}$};
-    \draw[thick, UMbrown!75] (-0.2, -1.2) -- (2.22, 1.22);
-    \node[font=\scriptsize, text=UMbrown] at (1.55, -0.82) {$z_2^{(1)} = z_1^{(1)} - 1$};
-    \draw[->, thin, UMbrown!70] (1.28, -0.66) -- (0.68, -0.32);
-    \xorpt{0,-1}{xorBlue}
-    \node[left, font=\scriptsize, xshift=-3pt] at (0,-1) {$(0,-1)$};
-    \xorsplit{1,0}{xorMagenta}{xorGreen}\xorring{1,0}
-    \node[below right, font=\scriptsize, yshift=-2pt, xshift=2pt] at (1,0) {$(1,0)$};
-    \xorpt{2,1}{xorGold}
-    \node[right, font=\scriptsize, xshift=3pt] at (2,1) {$(2,1)$};
-  \end{scope}
-\end{tikzpicture}
-\end{center}
-\vfill
-Since $\rank(W^{(1)}) = 1$, all four points collapse onto the line $z_2^{(1)} = z_1^{(1)} - 1$, with $(1, 0)$ trapped between $(0, -1)$ and $(2, 1)$
-\end{frame}
-
-
-\begin{frame}{Solving XOR: step 2, first non-linear function (3/5)}
-{\usebeamercolor[fg]{normal text}\renewcommand{\arraystretch}{0.82}\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{4pt}%
-\[
-\ba^{(1)} = \sigma_1\big(\bz^{(1)}\big) \quad\text{with}\quad \sigma_1(z) = \max(0, z) \qquad\quad
-A^{(1)} = F_1(X) = \max\big(0, Z^{(1)}\big) =
-\begin{pmatrix} 0 & 0 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}
-\]}
-\vfill
-\begin{center}
-\begin{tikzpicture}[scale=1.04, >=Latex]
-  % BEFORE: z^(1) in R^2
-  \begin{scope}[shift={(0, 0)}]
-    \node[font=\footnotesize\bfseries] at (1.0, 1.73) {Before: $\bz^{(1)} \in \IR^2$};
-    \draw[step=1cm, gray!25, very thin] (-0.3,-1.2) grid (2.3,1.2);
-    \draw[thick, ->] (-0.35,0) -- (2.45,0) node[right, font=\footnotesize] {$z_1^{(1)}$};
-    \draw[thick, ->] (0,-1.3) -- (0,1.38) node[left, font=\footnotesize] {$z_2^{(1)}$};
-    \draw[thick, UMbrown!75] (-0.2, -1.2) -- (2.22, 1.22);
-    \xorpt{0,-1}{xorBlue}
-    \node[right, font=\scriptsize, xshift=3pt] at (0,-1) {$(0,-1)$};
-    \xorsplit{1,0}{xorMagenta}{xorGreen}\xorring{1,0}
-    \node[below right, font=\scriptsize, yshift=-2pt, xshift=2pt] at (1,0) {$(1,0)$};
-    \xorpt{2,1}{xorGold}
-    \node[right, font=\scriptsize, xshift=3pt] at (2,1) {$(2,1)$};
-  \end{scope}
-
-  % Arrow
-  \draw[->, very thick, UMbrown] (3.15, 0.05) -- node[above, font=\footnotesize\bfseries] {$\max(0, \bz^{(1)})$} (5.35, 0.05);
-
-  % AFTER: a^(1) in R^2
-  \begin{scope}[shift={(6.35, 0)}]
-    \node[font=\footnotesize\bfseries] at (1.0, 1.73) {After: $\ba^{(1)} = f_1(\bx) \in \IR^2$};
-    \draw[step=1cm, gray!25, very thin] (-0.3,-1.2) grid (2.3,1.2);
-    \draw[thick, ->] (-0.35,0) -- (2.45,0) node[right, font=\footnotesize] {$a_1^{(1)}$};
-    \draw[thick, ->] (0,-1.3) -- (0,1.38) node[left, font=\footnotesize] {$a_2^{(1)}$};
-    \draw[gray!65, dashed, thick] (0,-1) circle[radius=3.5pt];
-    \node[right, font=\scriptsize, text=gray!75, xshift=3pt] at (0,-1) {$(0,-1)$};
-    \draw[->, very thick, xorBlue] (0, -0.82) -- (0, -0.18);
-    \xorpt{0,0}{xorBlue}
-    \node[above left, font=\scriptsize] at (0,0) {$(0,0)$};
-    \xorsplit{1,0}{xorMagenta}{xorGreen}\xorring{1,0}
-    \node[below right, font=\scriptsize, yshift=-2pt, xshift=2pt] at (1,0) {$(1,0)$};
-    \xorpt{2,1}{xorGold}
-    \node[right, font=\scriptsize, xshift=3pt] at (2,1) {$(2,1)$};
-  \end{scope}
-\end{tikzpicture}
-\end{center}
-\vfill
-Replacing negative coordinates by $0$ moves $(0, -1)$ up to $(0, 0)$ and fixes $(1, 0)$ and $(2, 1)$, so the three image points are no longer collinear
-\end{frame}
-
-
-\begin{frame}{Solving XOR: step 3, second affine transformation (4/5)}
-{\usebeamercolor[fg]{normal text}\renewcommand{\arraystretch}{0.82}\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{4pt}%
-\[
-z^{(2)} = W^{(2)} \ba^{(1)} + b^{(2)} \qquad
-W^{(2)} = \begin{pmatrix} 2 & -4 \end{pmatrix} \;\;
-b^{(2)} = -1 \qquad
-\bz^{(2)} = A^{(1)}\big(W^{(2)}\big)^T - \11_4 =
-\begin{pmatrix} -1 \\ 1 \\ 1 \\ -1 \end{pmatrix}
-\]}
-\vfill
-\begin{center}
-\begin{tikzpicture}[scale=1.04, >=Latex]
-  % BEFORE: a^(1) in R^2
-  \begin{scope}[shift={(0, 0)}]
-    \node[font=\footnotesize\bfseries] at (1.0, 1.85) {Before: $\ba^{(1)} \in \IR^2$};
-    \draw[step=1cm, gray!25, very thin] (-0.3,-0.6) grid (2.3,1.2);
-    \draw[thick, ->] (-0.35,0) -- (2.45,0) node[right, font=\footnotesize] {$a_1^{(1)}$};
-    \draw[thick, ->] (0,-0.65) -- (0,1.38) node[left, font=\footnotesize] {$a_2^{(1)}$};
-    \draw[dashed, gray!75, thick] (-0.25, -0.125) -- (2.3, 1.15);
-    \draw[dashed, importantcolour, thick] (0.1, -0.2) -- (2.3, 0.9);
-    \node[anchor=west, font=\scriptsize, text=importantcolour] at (0.18, 1.38) {$2a_1^{(1)} - 4a_2^{(1)} - 1 = 0$};
-    \draw[->, thin, importantcolour] (1.18, 1.20) -- (1.42, 0.46);
-    \xorpt{0,0}{xorBlue}
-    \node[above left, font=\scriptsize] at (0,0) {$(0,0)$};
-    \xorsplit{1,0}{xorMagenta}{xorGreen}\xorring{1,0}
-    \node[below right, font=\scriptsize, yshift=-2pt, xshift=2pt] at (1,0) {$(1,0)$};
-    \xorpt{2,1}{xorGold}
-    \node[right, font=\scriptsize, xshift=3pt] at (2,1) {$(2,1)$};
-  \end{scope}
-
-  % Arrow
-  \draw[->, very thick, UMbrown] (3.15, 0.35) -- node[above, font=\footnotesize\bfseries] {$2a_1^{(1)} - 4a_2^{(1)} - 1$} (5.65, 0.35);
-
-  % AFTER: z^(2) in R
-  \begin{scope}[shift={(7.75, 0.35)}]
-    \node[font=\footnotesize\bfseries] at (0, 1.50) {After: $z^{(2)} \in \IR$};
-    \draw[thick, ->] (-1.65, 0) -- (1.75, 0) node[right, font=\footnotesize] {$z^{(2)}$};
-    \foreach \x in {-1, 0, 1} {
-      \draw[thick] (\x, 0.08) -- (\x, -0.08);
-    }
-    \draw[dashed, importantcolour, thick] (0, -0.55) -- (0, 0.65);
-    \node[below, font=\scriptsize] at (0, -0.55) {$0$};
-    \xorsplit{-1,0}{xorBlue}{xorGold}
-    \node[below, font=\scriptsize, yshift=-4pt] at (-1, 0) {$-1$};
-    \xorsplit{1,0}{xorMagenta}{xorGreen}\xorring{1,0}
-    \node[below, font=\scriptsize, yshift=-4pt] at (1, 0) {$+1$};
-  \end{scope}
-\end{tikzpicture}
-\end{center}
-\vfill
-Both $(0, 0)$ and $(2, 1)$ lie on $2a_1^{(1)} - 4a_2^{(1)} - 1 = -1$, so they collapse onto $z^{(2)} = -1 < 0$ while $(1, 0)$ maps to $z^{(2)} = +1 > 0$
-\end{frame}
-
-
-\begin{frame}{Solving XOR: step 4, second non-linear function (5/5)}
-{\usebeamercolor[fg]{normal text}\renewcommand{\arraystretch}{0.82}\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{4pt}%
-\[
-\hat{y} = \sigma_2\big(z^{(2)}\big) \quad\text{with}\quad \sigma_2(z) = \max(0, z) \qquad\quad
-\hat{\by} = \big(F_2 \circ F_1\big)(X) = \max\big(0, \bz^{(2)}\big) =
-\begin{pmatrix} 0 \\ 1 \\ 1 \\ 0 \end{pmatrix} = \by
-\]}
-\vfill
-\begin{center}
-\begin{tikzpicture}[scale=1.18, >=Latex]
-  % BEFORE: z^(2) in R
-  \begin{scope}[shift={(0, 0)}]
-    \node[font=\footnotesize\bfseries] at (0, 1.05) {Before: $z^{(2)} \in \IR$};
-    \draw[thick, ->] (-1.55, 0) -- (1.65, 0) node[right, font=\footnotesize] {$z^{(2)}$};
-    \foreach \x/\lbl in {-1/-1, 0/0, 1/+1} {
-      \draw[thick] (\x, 0.08) -- (\x, -0.08);
-      \node[below, font=\scriptsize, yshift=-4pt] at (\x, 0) {$\lbl$};
-    }
-    \xorsplit{-1,0}{xorBlue}{xorGold}
-    \xorsplit{1,0}{xorMagenta}{xorGreen}\xorring{1,0}
-  \end{scope}
-
-  % Arrow
-  \draw[->, very thick, UMbrown] (2.25, 0) -- node[above, font=\footnotesize\bfseries] {$\max(0, z^{(2)})$} (4.55, 0);
-
-  % AFTER: y_hat in R
-  \begin{scope}[shift={(6.55, 0)}]
-    \node[font=\footnotesize\bfseries] at (0, 1.05) {After: $\hat{y} = (f_2 \circ f_1)(\bx) \in \IR$};
-    \draw[thick, ->] (-1.55, 0) -- (1.65, 0) node[right, font=\footnotesize] {$\hat{y}$};
-    \foreach \x/\lbl in {-1/-1, 0/0, 1/1} {
-      \draw[thick] (\x, 0.08) -- (\x, -0.08);
-      \node[below, font=\scriptsize, yshift=-4pt] at (\x, 0) {$\lbl$};
-    }
-    \draw[gray!65, dashed, thick] (-1, 0) circle[radius=3.5pt];
-    \draw[->, very thick, UMbrown] (-0.90, 0.16) to[bend left=38] node[above, font=\scriptsize] {$\sigma_2$} (-0.10, 0.16);
-    \xorsplit{0,0}{xorBlue}{xorGold}
-    \xorsplit{1,0}{xorMagenta}{xorGreen}\xorring{1,0}
-  \end{scope}
-\end{tikzpicture}
-\end{center}
-\vfill
-Applying $\sigma_2(z) = \max(0, z)$ (or the Heaviside function $H$) maps $-1 \mapsto 0$ and fixes $1 \mapsto 1$, so $(f_2 \circ f_1)(\bx)$ realises XOR on $\{0, 1\}^2$
-\end{frame}
-
-
 \begin{frame}[fragile]{Verification in R: batch matrix forward pass for XOR}
 <<xor-batch-forward>>=
 X = matrix(c(0, 0,  1, 0,  0, 1,  1, 1), nrow = 4, byrow = TRUE)
@@ -928,59 +1031,9 @@ Let $W = W^{(L)} W^{(L-1)} \cdots W^{(1)} \in \M_{p_L, p_0}$ with $W^{(\ell)} \i
 \]
 \end{theorem}
 \vfill
-Before proving Theorem~\ref{th:rank-bottleneck}, recall the fundamental definitions for $M \in \M_{np}$:
-\[
-\range(M) = \big\{ M\bx : \bx \in \IR^p \big\} \subseteq \IR^n, \qquad
-\nullspace(M) = \big\{ \bx \in \IR^p : M\bx = \b0 \big\} \subseteq \IR^p
-\]
-and the \textbf{rank-nullity theorem}: $\rank(M) + \nullity(M) = \dim\range(M) + \dim\nullspace(M) = p$
-\end{frame}
-
-
-\begin{frame}{Proof of Theorem \ref{th:rank-bottleneck} -- part 1: subspace inclusions}
-Let $A \in \M_{np}$ and $B \in \M_{pq}$ so that $AB \in \M_{nq}$. We prove two fundamental inclusions:
+In words, the dimension of the image of $W$ cannot exceed the smallest rank among the layer matrices and hence cannot exceed the number of neurons in the narrowest layer
 \vfill
-\begin{enumerate}
-\item \textbf{Range inclusion} $\range(AB) \subseteq \range(A)$:
-Let $\by \in \range(AB)$. Then there exists $\bx \in \IR^q$ such that
-\[
-\by = (AB)\bx = A(B\bx)
-\]
-Setting $\bu = B\bx \in \IR^p$, we have $\by = A\bu \in \range(A)$. Thus $\range(AB) \subseteq \range(A)$, which implies
-\[
-\rank(AB) = \dim\range(AB) \le \dim\range(A) = \rank(A)
-\]
-\vfill
-\item \textbf{Nullspace inclusion} $\nullspace(B) \subseteq \nullspace(AB)$:
-Let $\bx \in \nullspace(B)$, so $B\bx = \b0$. Multiplying on the left by $A$ gives
-\[
-(AB)\bx = A(B\bx) = A\b0 = \b0 \implies \bx \in \nullspace(AB)
-\]
-Thus $\nullspace(B) \subseteq \nullspace(AB)$, so $\nullity(B) \le \nullity(AB)$
-\end{enumerate}
-\end{frame}
-
-
-\begin{frame}{Proof of Theorem \ref{th:rank-bottleneck} -- part 2: rank of a matrix product}
-\begin{enumerate}
-\setcounter{enumi}{2}
-\item \textbf{Combining with the rank-nullity theorem}:
-Since $B \in \M_{pq}$ and $AB \in \M_{nq}$ both have $q$ columns, the rank-nullity theorem gives
-\[
-\rank(AB) = q - \nullity(AB) \le q - \nullity(B) = \rank(B)
-\]
-Combining parts 1 and 2 yields the fundamental inequality for any compatible matrices $A$ and $B$:
-\[
-\rank(AB) \le \min\big(\rank(A), \rank(B)\big)
-\]
-\vfill
-\item \textbf{Induction over $L$ layers}:
-Applying $\rank(AB) \le \min(\rank(A), \rank(B))$ inductively to $W = W^{(L)} W^{(L-1)} \cdots W^{(1)}$ gives
-\[
-\rank(W) \le \min_{1 \le \ell \le L} \rank\big(W^{(\ell)}\big)
-\]
-Finally, since $W^{(\ell)} \in \M_{p_\ell, p_{\ell-1}}$, its rank cannot exceed its number of rows $p_\ell$ or columns $p_{\ell-1}$, so $\rank(W^{(\ell)}) \le \min(p_\ell, p_{\ell-1})$, which gives $\rank(W) \le \min_{0 \le \ell \le L} p_\ell \qed$
-\end{enumerate}
+Once a linear layer compresses the signal into a lower-dimensional subspace, no subsequent linear layer can recover the lost dimensions, no matter how wide it is
 \end{frame}
 
 
@@ -1003,35 +1056,48 @@ Non-linear activations $\sigma_\ell$ bend the coordinate hyperplanes at each lay
 \end{frame}
 
 
-\begin{frame}{Example by hand: collapsing a 2-layer linear network}
-\textbf{Problem:} Consider a 2-layer linear network mapping $\IR^3 \to \IR^2 \to \IR^3$ ($\sigma_1 = \sigma_2 = \text{id}$) with
+\begin{frame}{Example by hand: collapsing a linear network (1/3)}
+Consider a 2-layer linear network mapping $\IR^3 \to \IR^2 \to \IR^3$ ($\sigma_1 = \sigma_2 = \mathrm{id}$) with
 \[
-W^{(1)} = \begin{pmatrix} 1 & 2 & -1 \\ 0 & 1 & 1 \end{pmatrix}, \quad
-\bb^{(1)} = \begin{pmatrix} 1 \\ -1 \end{pmatrix}, \quad
-W^{(2)} = \begin{pmatrix} 2 & 1 \\ -1 & 0 \\ 1 & 1 \end{pmatrix}, \quad
+W^{(1)} = \begin{pmatrix} 1 & 2 & -1 \\ 0 & 1 & 1 \end{pmatrix} \qquad
+\bb^{(1)} = \begin{pmatrix} 1 \\ -1 \end{pmatrix} \qquad
+W^{(2)} = \begin{pmatrix} 2 & 1 \\ -1 & 0 \\ 1 & 1 \end{pmatrix} \qquad
 \bb^{(2)} = \begin{pmatrix} 0 \\ 2 \\ 1 \end{pmatrix}
 \]
-Find the collapsed affine map $f(\bx) = W\bx + \bb$ and determine $\rank(W)$
+Find the collapsed affine map $f(\bx) = W\bx + \bb$, test it on $\bx = (1, 0, 1)^T$ and determine $\rank(W)$
 \vfill
-\textbf{Solution:} By Theorem~\ref{th:affine-collapse},
-\begin{align*}
-W &= W^{(2)} W^{(1)} =
-\begin{pmatrix} 2 & 1 \\ -1 & 0 \\ 1 & 1 \end{pmatrix}
-\begin{pmatrix} 1 & 2 & -1 \\ 0 & 1 & 1 \end{pmatrix}
-=
-\begin{pmatrix} 2 & 5 & -1 \\ -1 & -2 & 1 \\ 1 & 3 & 0 \end{pmatrix} \\
-\bb &= W^{(2)} \bb^{(1)} + \bb^{(2)} =
-\begin{pmatrix} 1 \\ -1 \\ 0 \end{pmatrix}
-+
-\begin{pmatrix} 0 \\ 2 \\ 1 \end{pmatrix}
-=
-\begin{pmatrix} 1 \\ 1 \\ 1 \end{pmatrix}
-\end{align*}
+\textbf{Step 1 (effective weight matrix $W = W^{(2)} W^{(1)} \in \M_3$)}
+\[
+W
+= \begin{pmatrix} 2 & 1 \\ -1 & 0 \\ 1 & 1 \end{pmatrix}
+  \begin{pmatrix} 1 & 2 & -1 \\ 0 & 1 & 1 \end{pmatrix}
+= \begin{pmatrix} 2+0 & 4+1 & -2+1 \\ -1+0 & -2+0 & 1+0 \\ 1+0 & 2+1 & -1+1 \end{pmatrix}
+= \begin{pmatrix} 2 & 5 & -1 \\ -1 & -2 & 1 \\ 1 & 3 & 0 \end{pmatrix}
+\]
 \end{frame}
 
 
-\begin{frame}{Example by hand: verifying the rank bottleneck}
-Although $W \in \M_3$ is a $3 \times 3$ matrix, Theorem~\ref{th:rank-bottleneck} guarantees that because the hidden layer has width $p_1 = 2$,
+\begin{frame}{Example by hand: bias and numerical check (2/3)}
+\textbf{Step 2 (effective bias $\bb = W^{(2)} \bb^{(1)} + \bb^{(2)} \in \IR^3$)}
+\[
+\bb
+= \begin{pmatrix} 2 & 1 \\ -1 & 0 \\ 1 & 1 \end{pmatrix} \begin{pmatrix} 1 \\ -1 \end{pmatrix} + \begin{pmatrix} 0 \\ 2 \\ 1 \end{pmatrix}
+= \begin{pmatrix} 2 - 1 \\ -1 + 0 \\ 1 - 1 \end{pmatrix} + \begin{pmatrix} 0 \\ 2 \\ 1 \end{pmatrix}
+= \begin{pmatrix} 1 \\ -1 \\ 0 \end{pmatrix} + \begin{pmatrix} 0 \\ 2 \\ 1 \end{pmatrix}
+= \begin{pmatrix} 1 \\ 1 \\ 1 \end{pmatrix}
+\]
+\vfill
+\textbf{Step 3 (sanity check on $\bx = (1, 0, 1)^T$)}: compare layer-by-layer evaluation with $W\bx + \bb$
+\begin{itemize}
+\item \textbf{Layer 1}: $\ba^{(1)} = W^{(1)} \bx + \bb^{(1)} = (1 - 1, \; 0 + 1)^T + (1, -1)^T = (0, 1)^T + (1, -1)^T = (1, 0)^T$
+\item \textbf{Layer 2}: $\ba^{(2)} = W^{(2)} \ba^{(1)} + \bb^{(2)} = (2, -1, 1)^T + (0, 2, 1)^T = (2, 1, 2)^T$
+\item \textbf{Collapsed map}: $W\bx + \bb = (2 - 1, \; -1 + 1, \; 1 + 0)^T + (1, 1, 1)^T = (1, 0, 1)^T + (1, 1, 1)^T = (2, 1, 2)^T$
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Example by hand: verifying the rank bottleneck (3/3)}
+\textbf{Step 4 (rank bottleneck)}: although $W \in \M_3$ is a $3 \times 3$ matrix, Theorem~\ref{th:rank-bottleneck} guarantees that because the hidden layer has width $p_1 = 2$
 \[
 \rank(W) \le \min(3, 2, 3) = 2 < 3
 \]
@@ -1046,18 +1112,32 @@ Since $R_1$ and $R_2$ are not scalar multiples of each other, $\rank(W) = 2$
 \end{frame}
 
 
-\begin{frame}{How ReLU breaks the rank bound on XOR}
-In our XOR example, the hidden pre-activation matrix was
+\begin{frame}{How ReLU breaks the affine collapse on XOR (1/2)}
+In our XOR example, the hidden pre-activation matrix $Z^{(1)}$ and its bias-augmented matrix $\hat{Z}^{(1)} = [\, Z^{(1)} \mid \11_4 \,]$ are
 \[
-Z^{(1)} = \begin{pmatrix} 0 & -1 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}
+Z^{(1)} = \begin{pmatrix} 0 & -1 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix} \qquad
+\hat{Z}^{(1)} = \big[\, Z^{(1)} \;\big|\; \11_4 \,\big] = \begin{pmatrix} 0 & -1 & 1 \\ 1 & 0 & 1 \\ 1 & 0 & 1 \\ 2 & 1 & 1 \end{pmatrix}
 \]
-Here column $2$ equals $(\text{column } 1) - \11_4$, so no linear combination of the columns of $Z^{(1)}$ with $\11_4$ can separate $\by = (0, 1, 1, 0)^T$
 \vfill
-Applying $\operatorname{ReLU}$ zeroed out only the $-1$ entry in row $1$, producing
+Notice that $\text{col}_2 = \text{col}_1 - \text{col}_3$ in every row ($0-1 = -1$, $1-1 = 0$, $2-1 = 1$), so the three columns of $\hat{Z}^{(1)}$ are linearly dependent and $\rank(\hat{Z}^{(1)}) = 2$
+\vfill
+Thus any affine output $Z^{(1)}\bw + b\11_4$ has the form $\alpha(0, 1, 1, 2)^T + \beta(1, 1, 1, 1)^T = (\beta, \alpha+\beta, \alpha+\beta, 2\alpha+\beta)^T$, where entry 2 is always the midpoint of entries 1 and 4, so XOR cannot be separated
+\end{frame}
+
+
+\begin{frame}{How ReLU breaks the affine collapse on XOR (2/2)}
+Applying $\operatorname{ReLU}(z) = \max(0, z)$ entrywise changes only the $(1, 2)$ entry from $-1$ to $0$, giving
 \[
-A^{(1)} = \begin{pmatrix} 0 & 0 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix}
+A^{(1)} = \begin{pmatrix} 0 & 0 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix} \qquad
+\hat{A}^{(1)} = \big[\, A^{(1)} \;\big|\; \11_4 \,\big] = \begin{pmatrix} 0 & 0 & 1 \\ 1 & 0 & 1 \\ 1 & 0 & 1 \\ 2 & 1 & 1 \end{pmatrix}
 \]
-so $A^{(1)}(2, -4)^T - \11_4 = (-1, 1, 1, -1)^T$ separates the classes and $\operatorname{ReLU}$ yields $\by$ (indeed, $\by = A^{(1)}(1, -2)^T$)
+\vfill
+Check column independence of $\hat{A}^{(1)}$ by solving $c_1 \text{col}_1 + c_2 \text{col}_2 + c_3 \text{col}_3 = \b0$:
+\begin{itemize}
+\item Row 1 gives $c_3 = 0$, row 2 gives $c_1 + c_3 = 0 \implies c_1 = 0$ and row 4 gives $2c_1 + c_2 + c_3 = 0 \implies c_2 = 0$
+\end{itemize}
+\vfill
+Hence $\rank(\hat{A}^{(1)}) = 3$: a single coordinate-wise ReLU raised the augmented rank from $2$ to $3$, and now $A^{(1)}(2, -4)^T - \11_4 = (-1, 1, 1, -1)^T$ separates XOR cleanly
 \end{frame}
 
 
@@ -1120,7 +1200,7 @@ Z = \widetilde{X} W_1 \in \M_{nk}
 
 
 \begin{frame}{Linear autoencoder training objective}
-The linear autoencoder is trained to minimise the squared Frobenius reconstruction error between the centred data $\widetilde{X}$ and its reconstruction $\hat{X} = \widetilde{X} W_1 W_2$:
+The linear autoencoder is trained to minimise the \defword{squared Frobenius reconstruction error} between the centred data $\widetilde{X}$ and its reconstruction $\hat{X} = \widetilde{X} W_1 W_2$:
 \vfill
 \[
 \min_{W_1 \in \M_{pk},\; W_2 \in \M_{kp}} \|\widetilde{X} - \widetilde{X} W_1 W_2\|_F^2
@@ -1156,7 +1236,7 @@ where $P_k = V_k V_k^T \in \M_p$ is the \defword{orthogonal projector} onto $\Sp
 Let $\widetilde{X} \in \M_{np}$ have singular values $\sigma_1 \ge \cdots \ge \sigma_p \ge 0$ and right singular vectors $V = [\bv_1, \ldots, \bv_p] \in \M_p$.
 For any $k < \rank(\widetilde{X})$, consider $\min_{W_1 \in \M_{pk},\; W_2 \in \M_{kp}} \|\widetilde{X} - \widetilde{X} W_1 W_2\|_F^2$.
 \begin{enumerate}
-\item The minimum squared reconstruction error is $\sum_{j=k+1}^p \sigma_j^2$.
+\item The minimum squared reconstruction error is $\sum_{j=k+1}^p \sigma_j^2$
 \item When $\sigma_k > \sigma_{k+1}$, the global minimum on $\range(\widetilde{X}^T)$ is achieved when $P = W_1 W_2 = V_k V_k^T$ is the orthogonal projector onto $\Span\{\bv_1, \ldots, \bv_k\}$, namely
 \[
 W_1 = V_k C, \qquad W_2 = C^{-1} V_k^T \qquad \text{for any invertible } C \in \GL_k(\IR)
@@ -1179,18 +1259,19 @@ Notice a subtle and important distinction in Theorem~\ref{th:baldi-hornik}:
 \end{frame}
 
 
-\begin{frame}{Orthogonal projector properties of $P_k = V_k V_k^T$}
-Let us verify that $P_k = V_k V_k^T \in \M_p$ is an \defword{orthogonal projection matrix}:
+\begin{frame}[importantcolour]{Orthogonal projector properties of $P_k = V_k V_k^T$}
+Let $V_k \in \M_{pk}$ have orthonormal columns ($V_k^T V_k = \II_k$).
+We prove that $P_k = V_k V_k^T \in \M_p$ is an \defword{orthogonal projection matrix}, i.e., symmetric and idempotent
 \vfill
 \begin{itemize}
-\item \textbf{Symmetric}:
+\item \textbf{Symmetric} (using $(AB)^T = B^T A^T$ and $(A^T)^T = A$)
 \[
 P_k^T = \big(V_k V_k^T\big)^T = \big(V_k^T\big)^T V_k^T = V_k V_k^T = P_k
 \]
 \vfill
-\item \textbf{Idempotent}: Since the columns of $V_k$ are orthonormal ($V_k^T V_k = \II_k$),
+\item \textbf{Idempotent} (using associativity and $V_k^T V_k = \II_k$)
 \[
-P_k^2 = \big(V_k V_k^T\big)\big(V_k V_k^T\big) = V_k \big(V_k^T V_k\big) V_k^T = V_k \II_k V_k^T = P_k
+P_k^2 = \big(V_k V_k^T\big)\big(V_k V_k^T\big) = V_k \big(V_k^T V_k\big) V_k^T = V_k \II_k V_k^T = V_k V_k^T = P_k \qed
 \]
 \end{itemize}
 \end{frame}
@@ -1209,34 +1290,196 @@ Because $P_k(\II_p - P_k) = P_k - P_k^2 = \b0$, the squared Frobenius norm split
 \end{frame}
 
 
-\begin{frame}{Example by hand: rank-1 linear autoencoder vs PCA}
-Consider the centred $4 \times 2$ data matrix $\widetilde{X} \in \M_{42}$ and bottleneck dimension $k = 1$:
+\begin{frame}{Example by hand: rank-1 autoencoder, setup (1/6)}
+\begin{columns}[c]
+\begin{column}{0.40\textwidth}
+Consider $\widetilde{X} \in \M_{4,2}$ and $k = 1$
 \[
-\widetilde{X} = \begin{pmatrix} 3 & 4 \\ -3 & -4 \\ 3 & 4 \\ -3 & -4 \end{pmatrix}, \qquad
-\widetilde{X}^T \widetilde{X} = \begin{pmatrix} 36 & 48 \\ 48 & 64 \end{pmatrix} = 100 \begin{pmatrix} 0.36 & 0.48 \\ 0.48 & 0.64 \end{pmatrix}
+\widetilde{X} = \begin{pmatrix} 3 & 4 \\ -3 & -4 \\ 3 & 4 \\ -3 & -4 \end{pmatrix}
 \]
+\end{column}
+\begin{column}{0.56\textwidth}
+\textbf{Step 1 (check centring)}:
+\begin{itemize}
+\item Col.\ 1 mean: $(3 - 3 + 3 - 3)/4 = 0$
+\item Col.\ 2 mean: $(4 - 4 + 4 - 4)/4 = 0$
+\end{itemize}
+So $\widetilde{X}$ is already centred
+\end{column}
+\end{columns}
+\vfill
+\textbf{Step 2 (form $\widetilde{X}^T \widetilde{X} \in \M_2$)}
+\begin{align*}
+\widetilde{X}^T \widetilde{X}
+&= \begin{pmatrix} 3 & -3 & 3 & -3 \\ 4 & -4 & 4 & -4 \end{pmatrix}
+   \begin{pmatrix} 3 & 4 \\ -3 & -4 \\ 3 & 4 \\ -3 & -4 \end{pmatrix} \\[4pt]
+&= \begin{pmatrix} 9+9+9+9 & 12+12+12+12 \\ 12+12+12+12 & 16+16+16+16 \end{pmatrix}
+ = \begin{pmatrix} 36 & 48 \\ 48 & 64 \end{pmatrix}
+\end{align*}
+\end{frame}
+
+
+\begin{frame}{Example by hand: eigenvalues and singular values (2/6)}
+\textbf{Step 3 (characteristic polynomial of $\widetilde{X}^T \widetilde{X}$)}: solve $\det(\widetilde{X}^T \widetilde{X} - \lambda \II_2) = 0$
+\begin{align*}
+\det\begin{pmatrix} 36 - \lambda & 48 \\ 48 & 64 - \lambda \end{pmatrix}
+&= (36 - \lambda)(64 - \lambda) - 48^2 \\
+&= \lambda^2 - (36 + 64)\lambda + (36 \cdot 64 - 48^2) \\
+&= \lambda^2 - 100\lambda + (2304 - 2304)
+= \lambda(\lambda - 100) = 0
+\end{align*}
+\vfill
+\textbf{Eigenvalues and singular values} (recall $\sigma_j = \sqrt{\lambda_j}$ from Unit 04):
+\begin{itemize}
+\item $\lambda_1 = 100 \implies \sigma_1 = \sqrt{100} = 10$
+\item $\lambda_2 = 0 \implies \sigma_2 = \sqrt{0} = 0$ (column 2 of $\widetilde{X}$ is $4/3$ times column 1, so $\rank(\widetilde{X}) = 1$)
+\end{itemize}
+\vfill
+Since $\sigma_1 > \sigma_2$, Theorem~\ref{th:baldi-hornik} guarantees a unique optimal rank-1 projector
+\end{frame}
+
+
+\begin{frame}{Example by hand: unit eigenvectors (3/6)}
+\textbf{Step 4 (eigenvector for $\lambda_1 = 100$)}: solve $(\widetilde{X}^T \widetilde{X} - 100\II_2)\bv = \b0$
+\[
+\begin{pmatrix} -64 & 48 \\ 48 & -36 \end{pmatrix} \begin{pmatrix} v_1 \\ v_2 \end{pmatrix} = \begin{pmatrix} 0 \\ 0 \end{pmatrix}
+\iff 4 v_1 - 3 v_2 = 0
+\]
+Choosing $v_1 = 3, v_2 = 4$ gives norm $\sqrt{3^2 + 4^2} = 5$, so normalising yields $\bv_1 = \big(3/5, 4/5\big)^T = (0.6, 0.8)^T$
+\vfill
+\textbf{Eigenvector for $\lambda_2 = 0$}: solve $\widetilde{X}^T \widetilde{X} \bv = \b0$
+\[
+\begin{pmatrix} 36 & 48 \\ 48 & 64 \end{pmatrix} \begin{pmatrix} v_1 \\ v_2 \end{pmatrix} = \begin{pmatrix} 0 \\ 0 \end{pmatrix}
+\iff 3 v_1 + 4 v_2 = 0
+\]
+Choosing $v_1 = -4, v_2 = 3$ and normalising by $5$ yields $\bv_2 = (-0.8, 0.6)^T$
+\vfill
+Check orthogonality: $\bv_1^T \bv_2 = (0.6)(-0.8) + (0.8)(0.6) = -0.48 + 0.48 = 0$
+\end{frame}
+
+
+\begin{frame}{Example by hand: PCA vs rescaled autoencoder (4/6)}
+\textbf{Step 5 (encoder and decoder weights)}: by Theorem~\ref{th:baldi-hornik} with $k = 1$, any nonzero scalar $c \in \IR \setminus \{0\}$ gives an optimal pair $W_1 = c\bv_1 \in \M_{2,1}$ and $W_2 = c^{-1}\bv_1^T \in \M_{1,2}$
 \vfill
 \begin{itemize}
-\item The unit eigenvector of $\widetilde{X}^T \widetilde{X}$ for $\lambda_1 = \sigma_1^2 = 100$ is $\bv_1 = (0.6, 0.8)^T$
+\item \textbf{PCA ($c = 1$)}: $W_1 = \bv_1 = (0.6, 0.8)^T$ and $W_2 = \bv_1^T = (0.6, 0.8)$
+\item \textbf{Rescaled autoencoder ($c = 2$)}: $\widetilde{W}_1 = 2\bv_1 = (1.2, 1.6)^T$ and $\widetilde{W}_2 = (1/2)\bv_1^T = (0.3, 0.4)$
+\end{itemize}
 \vfill
-\item The orthogonal direction $\bv_2 = (-0.8, 0.6)^T$ has $\lambda_2 = \sigma_2^2 = 0$
+\textbf{Latent codes} $H = \widetilde{X} W_1$ vs $\widetilde{H} = \widetilde{X} \widetilde{W}_1$ (e.g., row 1 gives $3(0.6) + 4(0.8) = 5$ vs $3(1.2) + 4(1.6) = 10$)
+\[
+H = \widetilde{X} W_1 = \begin{pmatrix} 5 \\ -5 \\ 5 \\ -5 \end{pmatrix} \qquad
+\widetilde{H} = \widetilde{X} \widetilde{W}_1 = \begin{pmatrix} 10 \\ -10 \\ 10 \\ -10 \end{pmatrix} = 2 H
+\]
+\end{frame}
+
+
+\begin{frame}{Example by hand: unique orthogonal projector $P$ (5/6)}
+\textbf{Step 6 (verify $W_1 W_2 = \widetilde{W}_1 \widetilde{W}_2 = P$)}: compute both outer products
+\begin{align*}
+W_1 W_2 &= \begin{pmatrix} 0.6 \\ 0.8 \end{pmatrix} \begin{pmatrix} 0.6 & 0.8 \end{pmatrix}
+= \begin{pmatrix} 0.6 \cdot 0.6 & 0.6 \cdot 0.8 \\ 0.8 \cdot 0.6 & 0.8 \cdot 0.8 \end{pmatrix}
+= \begin{pmatrix} 0.36 & 0.48 \\ 0.48 & 0.64 \end{pmatrix} \\
+\widetilde{W}_1 \widetilde{W}_2 &= \begin{pmatrix} 1.2 \\ 1.6 \end{pmatrix} \begin{pmatrix} 0.3 & 0.4 \end{pmatrix}
+= \begin{pmatrix} 1.2 \cdot 0.3 & 1.2 \cdot 0.4 \\ 1.6 \cdot 0.3 & 1.6 \cdot 0.4 \end{pmatrix}
+= \begin{pmatrix} 0.36 & 0.48 \\ 0.48 & 0.64 \end{pmatrix}
+\end{align*}
+\vfill
+\textbf{Check the orthogonal projector properties of $P$}:
+\begin{itemize}
+\item \textbf{Symmetric}: $P^T = P$ (both off-diagonal entries equal $0.48$)
+\item \textbf{Idempotent}: $P^2 = P$, since
+\[
+P^2
+= \begin{pmatrix} 0.1296 + 0.2304 & 0.1728 + 0.3072 \\ 0.1728 + 0.3072 & 0.2304 + 0.4096 \end{pmatrix}
+= \begin{pmatrix} 0.36 & 0.48 \\ 0.48 & 0.64 \end{pmatrix} = P
+\]
 \end{itemize}
 \end{frame}
 
 
-\begin{frame}{Example by hand: basis non-uniqueness and unique projector}
-Compare the PCA choice ($C = 1$) with any rescaled encoder-decoder pair (e.g., $c = 2$):
+\begin{frame}{Example by hand: reconstruction and error (6/6)}
+\textbf{Step 7 (reconstruct $\hat{X} = H W_2 = \widetilde{H} \widetilde{W}_2 = \widetilde{X} P$)}
+\[
+\hat{X}
+= \begin{pmatrix} 5 \\ -5 \\ 5 \\ -5 \end{pmatrix} \begin{pmatrix} 0.6 & 0.8 \end{pmatrix}
+= \begin{pmatrix} 10 \\ -10 \\ 10 \\ -10 \end{pmatrix} \begin{pmatrix} 0.3 & 0.4 \end{pmatrix}
+= \begin{pmatrix} 3 & 4 \\ -3 & -4 \\ 3 & 4 \\ -3 & -4 \end{pmatrix}
+= \widetilde{X}
+\]
+Direct check via $\widetilde{X} P$: row 1 is $(3 \cdot 0.36 + 4 \cdot 0.48,\; 3 \cdot 0.48 + 4 \cdot 0.64) = (1.08 + 1.92,\; 1.44 + 2.56) = (3, 4)$
 \vfill
+\textbf{Step 8 (squared Frobenius reconstruction error)}:
 \begin{itemize}
-\item \textbf{PCA ($C = 1$):} $W_1 = \bv_1 = (0.6, 0.8)^T$ and $W_2 = \bv_1^T = (0.6, 0.8)$
-\vfill
-\item \textbf{Rescaled autoencoder ($c = 2$):} $\widetilde{W}_1 = 2\bv_1 = (1.2, 1.6)^T$ and $\widetilde{W}_2 = \tfrac{1}{2}\bv_1^T = (0.3, 0.4)$
+\item Direct computation: $\|\widetilde{X} - \hat{X}\|_F^2 = \|\widetilde{X} - \widetilde{X}\|_F^2 = 0$
+\item Theorem~\ref{th:baldi-hornik} formula: $\sum_{j=k+1}^p \sigma_j^2 = \sigma_2^2 = 0$
 \end{itemize}
 \vfill
-Both pairs yield the \textbf{exact same orthogonal projector} and zero reconstruction error:
+Error is $0$ here because all four rows already lie on $\Span\{\bv_1\}$; let us now work a companion example where $\rank(\widetilde{X}) > k$ and the compression error is nonzero
+\end{frame}
+
+
+\begin{frame}{Example by hand: nonzero error, eigenvalues (1/3)}
+\begin{columns}[c]
+\begin{column}{0.40\textwidth}
+Consider $\widetilde{X} \in \M_{4,2}$ with $k = 1$
 \[
-P = W_1 W_2 = \widetilde{W}_1 \widetilde{W}_2 = \bv_1 \bv_1^T = \begin{pmatrix} 0.36 & 0.48 \\ 0.48 & 0.64 \end{pmatrix}, \qquad \hat{X} = \widetilde{X} P = \widetilde{X}
+\widetilde{X} = \begin{pmatrix} 2 & 4 \\ 4 & 2 \\ -2 & -4 \\ -4 & -2 \end{pmatrix}
 \]
+\end{column}
+\begin{column}{0.56\textwidth}
+\textbf{Step 1 (centring and $\widetilde{X}^T \widetilde{X}$)}:
+\begin{itemize}
+\item Both column means are $(2 + 4 - 2 - 4)/4 = 0$
+\item Diagonal entries: $2^2 + 4^2 + (-2)^2 + (-4)^2 = 40$
+\item Off-diagonal entries: $4 \cdot (2 \cdot 4) = 32$
+\end{itemize}
+\end{column}
+\end{columns}
+\vfill
+\textbf{Step 2 (eigenvalues and singular values of $\widetilde{X}^T \widetilde{X}$)}
+\[
+\widetilde{X}^T \widetilde{X} = \begin{pmatrix} 40 & 32 \\ 32 & 40 \end{pmatrix} \quad
+\det\begin{pmatrix} 40 - \lambda & 32 \\ 32 & 40 - \lambda \end{pmatrix}
+= (40 - \lambda)^2 - 32^2 = (8 - \lambda)(72 - \lambda) = 0
+\]
+Hence $\lambda_1 = 72$ ($\sigma_1 = 6\sqrt{2}$) and $\lambda_2 = 8$ ($\sigma_2 = 2\sqrt{2} > 0$), so $\rank(\widetilde{X}) = 2 > k = 1$
+\end{frame}
+
+
+\begin{frame}{Example by hand: nonzero error, projector (2/3)}
+\textbf{Step 3 (unit eigenvectors of $\widetilde{X}^T \widetilde{X}$)}:
+\begin{itemize}
+\item For $\lambda_1 = 72$: $(\widetilde{X}^T \widetilde{X} - 72\II_2)\bv = \bigl(\begin{smallmatrix} -32 & 32 \\ 32 & -32 \end{smallmatrix}\bigr)\bv = \b0 \iff v_1 = v_2$, so $\bv_1 = (1/\sqrt{2},\; 1/\sqrt{2})^T$
+\item For $\lambda_2 = 8$: $(\widetilde{X}^T \widetilde{X} - 8\II_2)\bv = \bigl(\begin{smallmatrix} 32 & 32 \\ 32 & 32 \end{smallmatrix}\bigr)\bv = \b0 \iff v_1 = -v_2$, so $\bv_2 = (1/\sqrt{2},\; -1/\sqrt{2})^T$
+\end{itemize}
+\vfill
+\textbf{Step 4 (optimal pairs and unique projector $P$)}: compare PCA ($c = 1$: $W_1 = \bv_1$, $W_2 = \bv_1^T$) with $c = \sqrt{2}$ ($\widetilde{W}_1 = (1, 1)^T$, $\widetilde{W}_2 = (1/2, 1/2)$, avoiding square roots)
+\[
+P = W_1 W_2 = \widetilde{W}_1 \widetilde{W}_2 = \bv_1 \bv_1^T
+= \begin{pmatrix} 1 \\ 1 \end{pmatrix} \begin{pmatrix} 1/2 & 1/2 \end{pmatrix}
+= \frac{1}{2} \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}
+\]
+Geometrically, $P$ projects each point $(x_1, x_2)$ onto the line $x_1 = x_2$ by replacing both coordinates with their average $(x_1 + x_2)/2$
+\end{frame}
+
+
+\begin{frame}{Example by hand: nonzero error, residual (3/3)}
+\textbf{Step 5 (reconstruction $\hat{X} = \widetilde{X} P$ and residual $\widetilde{X} - \hat{X}$)}
+\[
+\hat{X} = \widetilde{X} P
+= \begin{pmatrix} 2 & 4 \\ 4 & 2 \\ -2 & -4 \\ -4 & -2 \end{pmatrix}
+  \frac{1}{2} \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}
+= \begin{pmatrix} 3 & 3 \\ 3 & 3 \\ -3 & -3 \\ -3 & -3 \end{pmatrix} \qquad
+\widetilde{X} - \hat{X} = \begin{pmatrix} -1 & 1 \\ 1 & -1 \\ 1 & -1 \\ -1 & 1 \end{pmatrix}
+\]
+\vfill
+\textbf{Step 6 (squared Frobenius error and Pythagorean check)}:
+\begin{itemize}
+\item Direct error: all 8 entries of $\widetilde{X} - \hat{X}$ equal $\pm 1$, so $\|\widetilde{X} - \hat{X}\|_F^2 = 8 \cdot 1^2 = 8$
+\item Theorem~\ref{th:baldi-hornik} formula: $\sum_{j=k+1}^p \sigma_j^2 = \sigma_2^2 = 8$ (exact match)
+\item Pythagorean split: $\|\widetilde{X}\|_F^2 = 80 = 72 + 8 = \|\hat{X}\|_F^2 + \|\widetilde{X} - \hat{X}\|_F^2 = \sigma_1^2 + \sigma_2^2$
+\end{itemize}
 \end{frame}
 
 
@@ -1319,437 +1562,6 @@ legend("topleft", legend = c("PCA scores Z = X_tilde V_k", "Aligned AE code Z_AE
 \maxFrameImage{\Sexpr{knitr::fig_chunk("plot-ae-pca", "pdf")}}
 
 
-%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%
-\SSsection{Graph convolutional networks: combining left and right matrix multiplication}
-
-%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%
-\SSsubsection{Left-multiplication vs right-multiplication on X}
-
-\begin{frame}{What when the rows of $X$ are connected by a graph?}
-In a standard MLP or autoencoder, the rows of $X \in \M_{np}$ are treated as independent observations
-\vfill
-In many applications (Units 08 to 10), however, the $n$ rows of $X \in \M_{np}$ are the \textbf{vertices of a graph} $G = (V, E)$ with adjacency matrix $A \in \M_n$ (in graph machine learning, the data matrix $X$ is called the \defword{vertex feature matrix} or \defword{node feature matrix}):
-\begin{itemize}
-\item \textbf{Citation networks}: vertices are scientific papers, rows $\bx_i^T \in \IR^p$ are word-frequency vectors and edges are citations
-\item \textbf{Social and epidemiological networks}: vertices are individuals or cities, features are demographic variables and edges are contact or mobility links
-\item \textbf{Molecular graphs}: vertices are atoms, features are atomic properties and edges are chemical bonds
-\end{itemize}
-\vfill
-How can a neural network layer use \textbf{both} the vertex features $X \in \M_{np}$ and the graph structure $A \in \M_n$?
-\end{frame}
-
-
-\begin{frame}{Right-multiplication mixes features (MLP layer)}
-Given a data matrix (vertex feature matrix) $X \in \M_{np}$ ($n$ vertices in rows, $p$ features in columns), consider multiplying $X$ on the \textbf{right} versus on the \textbf{left}:
-\vfill
-\begin{importantproperty}[Right-multiplication mixes features]
-\label{prop:left-vs-right}
-Let $X \in \M_{np}$ have rows $\bx_1^T, \ldots, \bx_n^T \in \IR^{1 \times p}$.
-For any feature weight matrix $W \in \M_{pq}$,
-\[
-(XW)_{i\bullet} = \bx_i^T W \in \IR^{1 \times q} \qquad (i = 1, \ldots, n)
-\]
-Each vertex $i$ transforms its \textbf{own features} independently of all other vertices (this is a standard MLP layer, completely ignoring the graph $G$)
-\end{importantproperty}
-\end{frame}
-
-
-\begin{frame}{Left-multiplication mixes vertices (graph operator)}
-Now consider multiplying the same vertex feature matrix $X \in \M_{np}$ on the \textbf{left} by a square matrix $S \in \M_n$:
-\vfill
-\begin{importantproperty}[Left-multiplication mixes vertices]
-Let $X \in \M_{np}$ have rows $\bx_1^T, \ldots, \bx_n^T \in \IR^{1 \times p}$.
-For any graph operator $S = [s_{ij}] \in \M_n$,
-\[
-(SX)_{i\bullet} = \sum_{j=1}^n s_{ij} \bx_j^T \in \IR^{1 \times p} \qquad (i = 1, \ldots, n)
-\]
-Each vertex $i$ forms a linear combination of the \textbf{feature vectors of neighbouring vertices} across the graph!
-\end{importantproperty}
-\end{frame}
-
-
-\begin{frame}{Visualising the two-sided sandwich product $S X W$}
-Combining left-multiplication by a graph operator $S \in \M_n$ and right-multiplication by a feature weight matrix $W \in \M_{pq}$ produces the \defword{sandwich product} $S X W \in \M_{nq}$:
-\vfill
-\[
-\underbrace{S}_{\substack{n \times n \\ \text{mixes rows} \\ \text{(graph neighbours)}}}
-\;\;
-\underbrace{X}_{\substack{n \times p \\ \text{vertex features} \\ \text{(data matrix)}}}
-\;\;
-\underbrace{W}_{\substack{p \times q \\ \text{mixes columns} \\ \text{(trainable weights)}}}
-\;=\;
-\underbrace{Z}_{\substack{n \times q \\ \text{updated vertex} \\ \text{representations}}}
-\]
-\vfill
-By associativity of matrix multiplication, $(SX)W = S(XW)$:
-\begin{itemize}
-\item Viewing it as $(SX)W$: first \textbf{aggregate/smooth features} across graph neighbours ($SX \in \M_{np}$), then \textbf{project features} using trainable weights $W$
-\item Viewing it as $S(XW)$: first \textbf{project each vertex's features} into $\IR^q$ ($XW \in \M_{nq}$), then \textbf{aggregate the projected vectors} across graph neighbours via $S$
-\end{itemize}
-\end{frame}
-
-
-%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%
-\SSsubsection{Self-loops, degree normalisation and the GCN layer}
-
-\begin{frame}{Why raw adjacency multiplication $AX$ has two flaws}
-Suppose we set $S = A$, where $A = [a_{ij}] \in \M_n$ is the unweighted adjacency matrix of an undirected simple graph $G$ ($a_{ij} = 1$ if $i \sim j$ and $0$ otherwise). Then row $i$ of $AX$ is
-\[
-(AX)_{i\bullet} = \sum_{j=1}^n a_{ij} \bx_j^T = \sum_{j \in \N(i)} \bx_j^T
-\]
-where $\N(i) = \{ j \in V : i \sim j \}$ is the neighbourhood of vertex $i$
-\vfill
-Using raw $A$ as our left-multiplier has \textbf{two structural flaws}:
-\begin{enumerate}
-\item \textbf{Forgetting a vertex's own features}: Because a simple graph has no self-loops ($a_{ii} = 0$), $(AX)_{i\bullet}$ sums the neighbours' features $\bx_j^T$ ($j \in \N(i)$) but \textbf{completely discards} vertex $i$'s own feature vector $\bx_i^T$!
-\vfill
-\item \textbf{Exploding/vanishing scales across vertex degrees}: A high-degree hub with $d_i = 1000$ sums $1000$ vectors, while a leaf vertex with $d_i = 1$ takes only $1$ vector. Across multiple layers, feature magnitudes explode at hubs!
-\end{enumerate}
-\end{frame}
-
-
-\begin{frame}{Fix 1 and Fix 2: self-loops and degree normalisation}
-We fix both flaws using standard graph matrix operations from Units 08 to 10:
-\vfill
-\begin{enumerate}
-\item \textbf{Fix 1 -- Add self-loops to every vertex}:
-Define the \defword{augmented adjacency matrix}
-\[
-\tilde{A} = A + \II_n \in \M_n
-\]
-Now $\tilde{a}_{ii} = 1$, so $(\tilde{A}X)_{i\bullet} = \bx_i^T + \sum_{j \in \N(i)} \bx_j^T$ includes vertex $i$ itself
-\vfill
-\item \textbf{Fix 2 -- Normalise by the augmented degree matrix}:
-Let $D = \diag(d_1, \ldots, d_n)$ be the degree matrix of $G$, where $d_i = \sum_{j=1}^n a_{ij} = |\N(i)|$. The degree matrix of $\tilde{A}$ is the \defword{augmented degree matrix}
-\[
-\tilde{D} = D + \II_n = \diag(d_1 + 1, d_2 + 1, \ldots, d_n + 1) \in \M_n
-\]
-Since $d_i \ge 0$, $\tilde{d}_{ii} = d_i + 1 \ge 1 > 0$, so $\tilde{D}$ is \textbf{always invertible}, even if $G$ has isolated vertices!
-\end{enumerate}
-\end{frame}
-
-
-\begin{frame}{Random-walk normalised graph smoothing operator}
-Using $\tilde{A} = A + \II_n$ and $\tilde{D} = D + \II_n$, the first canonical smoothing operator is row-normalised:
-\vfill
-\begin{definition}[Random-walk propagation matrix]
-\label{def:gcn-operators}
-The \defword{random-walk (row-normalised) propagation matrix} is
-\[
-S_{\text{rw}} = \tilde{D}^{-1} \tilde{A}, \qquad \big(S_{\text{rw}}\big)_{ij} = \frac{\tilde{a}_{ij}}{d_i + 1}
-\]
-Here $S_{\text{rw}}$ is \textbf{row-stochastic} ($S_{\text{rw}} \11_n = \11_n$) and row $i$ of $S_{\text{rw}} X$ is the \textbf{exact arithmetic average} of vertex $i$ and its neighbours:
-\[
-\big(\tilde{D}^{-1}\tilde{A} X\big)_{i\bullet} = \frac{1}{d_i + 1}\bx_i^T + \sum_{j \in \N(i)} \frac{1}{d_i + 1}\bx_j^T
-\]
-\end{definition}
-\end{frame}
-
-
-\begin{frame}{Symmetric normalised graph smoothing operator}
-To preserve symmetry (and hence real eigenvalues and orthogonal eigenvectors), Kipf and Welling (2017) use a two-sided degree normalisation:
-\vfill
-\begin{definition}[Symmetric normalised propagation matrix]
-The \defword{symmetric normalised propagation matrix} is
-\[
-S_{\text{sym}} = \tilde{D}^{-1/2} \tilde{A} \tilde{D}^{-1/2}, \qquad \big(S_{\text{sym}}\big)_{ij} = \frac{\tilde{a}_{ij}}{\sqrt{(d_i + 1)(d_j + 1)}}
-\]
-Here $S_{\text{sym}}$ is \textbf{symmetric} ($S_{\text{sym}}^T = S_{\text{sym}}$) with real eigenvalues in $[-1, 1]$
-\end{definition}
-\vfill
-Notice the parallel with Unit 10: $S_{\text{rw}} = \II_n - \tilde{L}_{\text{rw}}$ and $S_{\text{sym}} = \II_n - \tilde{L}_{\text{sym}}$
-\end{frame}
-
-
-\begin{frame}{The graph convolutional network (GCN) layer}
-\begin{importantdefinition}[Graph convolutional network layer]
-\label{def:gcn-layer}
-Given a graph $G = (V, E)$ with augmented adjacency matrix $\tilde{A} = A + \II_n$, augmented degree matrix $\tilde{D} = D + \II_n$ and propagation operator $S \in \big\{\tilde{D}^{-1}\tilde{A},\; \tilde{D}^{-1/2}\tilde{A}\tilde{D}^{-1/2}\big\}$, an $L$-layer \defword{Graph Convolutional Network (GCN)} with layer widths $p_0, p_1, \ldots, p_L$ sets $H^{(0)} = X \in \M_{n, p_0}$ (where $p_0 = p$) and updates vertex representations at layer $\ell \in \{1, \ldots, L\}$ via
-\[
-H^{(\ell)} = \sigma_\ell\!\big(S H^{(\ell-1)} W^{(\ell)}\big) \in \M_{n, p_\ell}
-\]
-where $W^{(\ell)} \in \M_{p_{\ell-1}, p_\ell}$ is the trainable feature weight matrix of layer $\ell$ and $\sigma_\ell$ is a component-wise activation function
-\end{importantdefinition}
-\vfill
-Notice that if the graph has \textbf{no edges} ($A = 0$), then $\tilde{A} = \tilde{D} = \II_n$, so $S = \II_n$ and the GCN layer reduces to a standard MLP layer $H^{(\ell)} = \sigma_\ell\big(H^{(\ell-1)} W^{(\ell)}\big)$!
-\end{frame}
-
-
-\begin{frame}{Multi-hop aggregation and over-smoothing (link to Markov chains)}
-What happens as we stack $L$ GCN layers?
-\begin{itemize}
-\item In layer 1, vertex $i$ averages features from its $1$-hop neighbourhood $\N(i) \cup \{i\}$
-\item In layer 2, vertex $i$ averages layer-1 features from its neighbours, which already contain information from \emph{their} neighbours -- aggregating the \textbf{$2$-hop neighbourhood}!
-\item In a linear GCN ($\sigma_\ell = \text{id}$), $k$ layers compute $H^{(k)} = S_{\text{rw}}^k X W^{(1)} \cdots W^{(k)} = \big(\tilde{D}^{-1}\tilde{A}\big)^k X W$
-\end{itemize}
-\vfill
-\textbf{Connection to Unit 08 (Markov chains) -- the over-smoothing phenomenon}:
-\begin{itemize}
-\item Because $S_{\text{rw}} = \tilde{D}^{-1}\tilde{A}$ is the transition matrix of a regular Markov chain on a connected graph (self-loops make it aperiodic!), as $k \to \infty$,
-\[
-\lim_{k \to \infty} \big(\tilde{D}^{-1}\tilde{A}\big)^k = \11_n \bm{\pi}^T \quad (\text{a rank-1 matrix}), \qquad \pi_j = \frac{d_j + 1}{\sum_{m=1}^n (d_m + 1)}
-\]
-\item Thus $\big(\tilde{D}^{-1}\tilde{A}\big)^k X \to \11_n (\bm{\pi}^T X)$: every row becomes \textbf{identical}, washing out all local differences between vertices! Hence GCNs in practice are kept shallow ($L = 2$ or $3$)
-\end{itemize}
-\end{frame}
-
-
-\begin{frame}{Brief remark: Transformers and self-attention}
-In large language models (Transformers), a sequence of $n$ tokens is represented by a data matrix (token embedding matrix) $X \in \M_{np}$.
-A \defword{self-attention head} projects $X$ using three weight matrices $W_Q, W_K \in \M_{p, d_k}$ and $W_V \in \M_{p, d_v}$:
-\[
-Q = X W_Q, \qquad K = X W_K, \qquad V = X W_V
-\]
-\vfill
-It then computes the output matrix
-\[
-\operatorname{Attention}(X) = \underbrace{\operatorname{softmax}\!\left(\frac{Q K^T}{\sqrt{d_k}}\right)}_{S(X) \in \M_n} X W_V
-\]
-where $\operatorname{softmax}$ is applied row-wise so every row of $S(X)$ is non-negative and sums to $1$
-\end{frame}
-
-
-\begin{frame}{Self-attention as a dynamic graph operator}
-\textbf{Linear algebra unification:} Self-attention is also a two-sided sandwich product $S(X) X W_V$!
-\vfill
-\begin{itemize}
-\item In a GCN layer, the left-multiplier $S = \tilde{D}^{-1}\tilde{A}$ is fixed in advance by the given graph $G$
-\vfill
-\item In a Transformer self-attention head, the row-stochastic left-multiplier $S(X) \in \M_n$ is a \defword{learned, data-dependent adjacency matrix} computed dynamically from the pairwise inner products
-\[
-Q K^T = X W_Q W_K^T X^T
-\]
-\end{itemize}
-\end{frame}
-
-
-\begin{frame}{Mini-example: self-attention as a row-stochastic left multiplier}
-Consider a 2-token sequence (``river'', ``bank'') with $2 \times 2$ embedding matrix $X = \begin{pmatrix} 0.5 & 0.2 \\ 0.8 & 0.6 \end{pmatrix}$ and $W_Q = W_K = W_V = \II_2$ ($d_k = 2$), so $Q = K = V = X$:
-\vfill
-\begin{enumerate}
-\item \textbf{Pairwise dot-product score matrix} $Q K^T = X X^T$:
-\[
-\frac{Q K^T}{\sqrt{2}} = \frac{1}{\sqrt{2}} \begin{pmatrix} 0.5 & 0.2 \\ 0.8 & 0.6 \end{pmatrix} \begin{pmatrix} 0.5 & 0.8 \\ 0.2 & 0.6 \end{pmatrix}
-= \frac{1}{\sqrt{2}} \begin{pmatrix} 0.29 & 0.52 \\ 0.52 & 1.00 \end{pmatrix}
-\approx \begin{pmatrix} 0.205 & 0.368 \\ 0.368 & 0.707 \end{pmatrix}
-\]
-\item \textbf{Row-wise softmax produces a $2 \times 2$ row-stochastic matrix $S(X)$}:
-\[
-S(X) = \operatorname{softmax}\!\left(\frac{Q K^T}{\sqrt{2}}\right) \approx \begin{pmatrix} 0.46 & 0.54 \\ 0.42 & 0.58 \end{pmatrix}
-\]
-\item \textbf{Left-multiplying $V = X$ forms convex combinations of token rows}:
-\[
-\bz_{\text{river}}^T = 0.46 \begin{pmatrix} 0.5 & 0.2 \end{pmatrix} + 0.54 \begin{pmatrix} 0.8 & 0.6 \end{pmatrix} = \begin{pmatrix} 0.662 & 0.416 \end{pmatrix}
-\]
-\end{enumerate}
-\end{frame}
-
-
-\begin{frame}{Example by hand: 1-layer GCN forward pass on a 3-vertex path}
-\begin{columns}[c]
-\begin{column}{0.64\textwidth}
-\textbf{Problem:} Consider the 3-vertex path graph $1 - 2 - 3$ with vertex feature matrix $X \in \M_{32}$ and weight matrix $W \in \M_{22}$:
-\[
-X = \begin{pmatrix} 2 & 0 \\ 0 & 6 \\ 4 & 0 \end{pmatrix}, \qquad
-W = \begin{pmatrix} 2 & -1 \\ -1 & 1 \end{pmatrix}
-\]
-Compute the 1-layer row-normalised ReLU GCN output
-\[
-H = \operatorname{ReLU}\!\big(\tilde{D}^{-1}\tilde{A} X W\big)
-\]
-by hand
-\end{column}
-\begin{column}{0.36\textwidth}
-\centering
-\begin{tikzpicture}[scale=1.0, >=Latex]
-    \node[circle, draw, very thick, fill=blue!15, minimum size=0.9cm] (v1) at (0, 1.4) {$1$};
-    \node[circle, draw, very thick, fill=yellow!25, minimum size=0.9cm] (v2) at (0, 0) {$2$};
-    \node[circle, draw, very thick, fill=blue!15, minimum size=0.9cm] (v3) at (0, -1.4) {$3$};
-    \draw[very thick] (v1) -- (v2);
-    \draw[very thick] (v2) -- (v3);
-    \node[right=0.25cm of v1, font=\footnotesize] {$\bx_1^T = (2, 0)$};
-    \node[right=0.25cm of v2, font=\footnotesize] {$\bx_2^T = (0, 6)$};
-    \node[right=0.25cm of v3, font=\footnotesize] {$\bx_3^T = (4, 0)$};
-\end{tikzpicture}
-\end{column}
-\end{columns}
-\end{frame}
-
-
-\begin{frame}{Example by hand: step 1 -- graph matrices $A$, $\tilde{A}$, $\tilde{D}^{-1}$ and $S_{\text{rw}}$}
-For the path graph $1 - 2 - 3$, the adjacency matrix $A$ and augmented adjacency matrix $\tilde{A} = A + \II_3$ are
-\[
-A = \begin{pmatrix} 0 & 1 & 0 \\ 1 & 0 & 1 \\ 0 & 1 & 0 \end{pmatrix}, \qquad
-\tilde{A} = A + \II_3 = \begin{pmatrix} 1 & 1 & 0 \\ 1 & 1 & 1 \\ 0 & 1 & 1 \end{pmatrix}
-\]
-\vfill
-The vertex degrees are $d_1 = 1$, $d_2 = 2$ and $d_3 = 1$, so $\tilde{D} = D + \II_3$, $\tilde{D}^{-1}$ and $S_{\text{rw}} = \tilde{D}^{-1}\tilde{A}$ are
-\[
-\tilde{D} = \begin{pmatrix} 2 & 0 & 0 \\ 0 & 3 & 0 \\ 0 & 0 & 2 \end{pmatrix}, \quad
-\tilde{D}^{-1} = \begin{pmatrix} \frac{1}{2} & 0 & 0 \\ 0 & \frac{1}{3} & 0 \\ 0 & 0 & \frac{1}{2} \end{pmatrix}, \quad
-S_{\text{rw}} = \tilde{D}^{-1}\tilde{A} =
-\begin{pmatrix}
-\frac{1}{2} & \frac{1}{2} & 0 \\[2pt]
-\frac{1}{3} & \frac{1}{3} & \frac{1}{3} \\[2pt]
-0 & \frac{1}{2} & \frac{1}{2}
-\end{pmatrix}
-\]
-\end{frame}
-
-
-\begin{frame}{Example by hand: step 2a -- neighbourhood feature averaging}
-Left-multiplying $X$ by $S_{\text{rw}} = \tilde{D}^{-1}\tilde{A}$ averages each vertex's features with its neighbours:
-\vfill
-\[
-\tilde{D}^{-1}\tilde{A} X =
-\begin{pmatrix}
-\frac{1}{2} & \frac{1}{2} & 0 \\[2pt]
-\frac{1}{3} & \frac{1}{3} & \frac{1}{3} \\[2pt]
-0 & \frac{1}{2} & \frac{1}{2}
-\end{pmatrix}
-\begin{pmatrix} 2 & 0 \\ 0 & 6 \\ 4 & 0 \end{pmatrix}
-=
-\begin{pmatrix} 1 & 3 \\ 2 & 2 \\ 2 & 3 \end{pmatrix}
-\]
-\vfill
-Notice how vertex $2$ (which initially had feature $x_{21} = 0$) acquired a positive first feature $(2+0+4)/3 = 2$ from its neighbours $1$ and $3$!
-\end{frame}
-
-
-\begin{frame}{Example by hand: step 2b -- feature projection and ReLU activation}
-Right-multiplying the smoothed feature matrix by $W$ projects features:
-\[
-Z = \big(\tilde{D}^{-1}\tilde{A} X\big) W =
-\begin{pmatrix} 1 & 3 \\ 2 & 2 \\ 2 & 3 \end{pmatrix}
-\begin{pmatrix} 2 & -1 \\ -1 & 1 \end{pmatrix}
-=
-\begin{pmatrix} -1 & 2 \\ 2 & 0 \\ 1 & 1 \end{pmatrix}
-\]
-\vfill
-Applying $\operatorname{ReLU}(z) = \max(0, z)$ entrywise zeroes out the single negative entry in row $1$:
-\[
-H = \operatorname{ReLU}(Z) =
-\begin{pmatrix} 0 & 2 \\ 2 & 0 \\ 1 & 1 \end{pmatrix}
-\]
-\end{frame}
-
-
-\begin{frame}[fragile]{Verification in R: 3-vertex GCN hand calculation}
-<<gcn-hand-verify>>=
-A = matrix(c(0, 1, 0,  1, 0, 1,  0, 1, 0), nrow = 3, byrow = TRUE)
-A_tilde = A + diag(3)
-S_rw = diag(1 / rowSums(A_tilde)) %*% A_tilde
-X = matrix(c(2, 0,  0, 6,  4, 0), nrow = 3, byrow = TRUE)
-W = matrix(c(2, -1,  -1, 1), nrow = 2, byrow = TRUE)
-SX = S_rw %*% X;  Z = SX %*% W;  H = pmax(Z, 0)
-cbind(SX = SX, Z = Z, H = H)
-@
-\end{frame}
-
-
-\begin{frame}[fragile]{R demonstration: 2-layer GCN on Zachary's Karate Club graph}
-Kipf and Welling (2017) showed on Zachary's Karate Club network ($n = 34$ vertices in 2 factions) that \textbf{even with random untrained weights $W^{(1)}, W^{(2)}$}, a 2-layer GCN $H^{(2)} = \tanh\!\big(S_{\text{sym}}\, \tanh(S_{\text{sym}} X W^{(1)})\, W^{(2)}\big)$ with $X = \II_{34}$ separates the two communities in $\IR^2$:
-<<karate-gcn>>=
-G_karate = make_graph("Zachary")
-A_k = as.matrix(as_adjacency_matrix(G_karate));  n_k = nrow(A_k)
-A_tilde_k = A_k + diag(n_k)
-D_inv_sqrt = diag(1 / sqrt(rowSums(A_tilde_k)))
-S_sym = D_inv_sqrt %*% A_tilde_k %*% D_inv_sqrt
-set.seed(42)
-W1_k = matrix(rnorm(n_k * 8, sd = 0.6), n_k, 8)
-W2_k = matrix(rnorm(8 * 2, sd = 0.6), 8, 2)
-H1_k = tanh(S_sym %*% diag(n_k) %*% W1_k)
-H2_k = tanh(S_sym %*% H1_k %*% W2_k)
-@
-\end{frame}
-
-
-<<plot-karate-gcn,echo=FALSE,fig.width=8.5,fig.height=4.3>>=
-# True faction membership (Mr Hi = 1 vs Officer John A = 34)
-dist_1 = as.vector(distances(G_karate, v = 1))
-dist_34 = as.vector(distances(G_karate, v = 34))
-faction = ifelse(dist_1 < dist_34, 1, 2)
-faction[c(1, 34)] = c(1, 2)
-node_cols = ifelse(faction == 1, "dodgerblue3", "firebrick2")
-
-par(mfrow = c(1, 2), mar = c(3.5, 3.5, 2.5, 1), mgp = c(2.1, 0.7, 0))
-set.seed(123)
-lay = layout_with_fr(G_karate)
-plot(G_karate, layout = lay, vertex.color = node_cols, vertex.size = 15,
-     vertex.label.color = "white", vertex.label.cex = 0.7,
-     main = "Zachary's Karate Club graph (2 factions)")
-
-plot(H2_k[, 1], H2_k[, 2], pch = 21, bg = node_cols, col = "black", cex = 2.2,
-     xlab = expression(H[i1]^{(2)}), ylab = expression(H[i2]^{(2)}),
-     main = "2-layer GCN embedding in R^2 (untrained W)")
-text(H2_k[, 1], H2_k[, 2], labels = 1:n_k, cex = 0.55, col = "white", font = 2)
-legend("bottomleft", legend = c("Faction 1 (Mr Hi)", "Faction 2 (Officer)"),
-       pt.bg = c("dodgerblue3", "firebrick2"), pch = 21, pt.cex = 1.5, bty = "n", cex = 0.85)
-@
-
-\maxFrameImage{\Sexpr{knitr::fig_chunk("plot-karate-gcn", "pdf")}}
-
-
-\begin{frame}[fragile]{R demonstration: Markov chain over-smoothing setup}
-Apply $S_{\text{rw}} = \tilde{D}^{-1}\tilde{A}$ for $k = 1, 5, 50$ steps to initial 2D features $X_0 \in \M_{34, 2}$ on Zachary's Karate Club graph:
-\vfill
-<<karate-oversmoothing-setup>>=
-S_rw_k = diag(1 / rowSums(A_tilde_k)) %*% A_tilde_k;  set.seed(7)
-X0_k = cbind(ifelse(faction == 1, -1, 1) + rnorm(n_k, sd = 0.4),
-             rnorm(n_k, sd = 0.6))
-mat_pow = function(M, k)
-  Reduce(`%*%`, replicate(k, M, simplify = FALSE))
-X_step1  = S_rw_k %*% X0_k
-X_step5  = mat_pow(S_rw_k, 5) %*% X0_k
-X_step50 = mat_pow(S_rw_k, 50) %*% X0_k
-@
-\end{frame}
-
-
-\begin{frame}[fragile]{R demonstration: convergence to the stationary average}
-After $k = 50$ steps, every row of $S_{\text{rw}}^{50} X_0$ converges to the rank-1 stationary average $\bm{\pi}^T X_0$:
-\vfill
-<<karate-oversmoothing>>=
-pi_stat = rowSums(A_tilde_k) / sum(A_tilde_k)
-rbind(Row1_k50 = X_step50[1, ],
-      Stat_avg = as.vector(t(pi_stat) %*% X0_k))
-@
-\end{frame}
-
-
-<<plot-karate-oversmoothing,echo=FALSE,fig.width=9,fig.height=3.6>>=
-par(mfrow = c(1, 3), mar = c(3.8, 3.8, 2.5, 0.8), mgp = c(2.1, 0.7, 0))
-xlim_os = range(X0_k[, 1])
-ylim_os = range(X0_k[, 2])
-stat_pt = as.vector(t(pi_stat) %*% X0_k)
-
-plot(X_step1[, 1], X_step1[, 2], pch = 21, bg = node_cols, cex = 1.8,
-     xlim = xlim_os, ylim = ylim_os, xlab = "Feature 1", ylab = "Feature 2",
-     main = "k = 1 layer (local smoothing)")
-points(stat_pt[1], stat_pt[2], pch = 4, cex = 2, lwd = 2.5, col = "black")
-
-plot(X_step5[, 1], X_step5[, 2], pch = 21, bg = node_cols, cex = 1.8,
-     xlim = xlim_os, ylim = ylim_os, xlab = "Feature 1", ylab = "Feature 2",
-     main = "k = 5 layers (communities separated)")
-points(stat_pt[1], stat_pt[2], pch = 4, cex = 2, lwd = 2.5, col = "black")
-
-plot(X_step50[, 1], X_step50[, 2], pch = 21, bg = node_cols, cex = 1.8,
-     xlim = xlim_os, ylim = ylim_os, xlab = "Feature 1", ylab = "Feature 2",
-     main = "k = 50 layers (over-smoothed collapse!)")
-points(stat_pt[1], stat_pt[2], pch = 4, cex = 2, lwd = 2.5, col = "black")
-legend("topright", legend = c("Faction 1", "Faction 2", expression(pi^T * X[0])),
-       pt.bg = c("dodgerblue3", "firebrick2", NA), col = c("black", "black", "black"),
-       pch = c(21, 21, 4), pt.cex = 1.3, bty = "n", cex = 0.85)
-@
-
-\maxFrameImage{\Sexpr{knitr::fig_chunk("plot-karate-oversmoothing", "pdf")}}
-
-
 \begin{frame}{Summary: neural networks through the lens of linear algebra}
 \begin{center}
 {\footnotesize
@@ -1763,14 +1575,12 @@ Single neuron & $\sigma\big(X\bw + b\11_n\big)$ & Affine hyperplane $\bw^T\bx + 
 MLP layer & $\sigma\big(X W^T + \11_n \bb^T\big)$ & Right-multiplication + rank-1 bias replication \\
 Deep linear net & $X \big(W^{(L)}\cdots W^{(1)}\big)^T + \11_n \bb^T$ & Collapses to 1 matrix; $\rank(W) \le \min_\ell p_\ell$ \\
 Linear autoencoder & $\hat{X} = \widetilde{X} W_1 W_2 \;\; (k < p)$ & Optimal $W_1 W_2 = V_k V_k^T$ is PCA (Units 04--05) \\
-GCN layer & $\sigma\big(\tilde{D}^{-1}\tilde{A} X W\big)$ & Left smoothing $\times$ right feature projection \\
-Self-attention & $\operatorname{softmax}\!\big(\frac{XW_QW_K^TX^T}{\sqrt{d_k}}\big) X W_V$ & Data-dependent row-stochastic multiplier \\
 \bottomrule
 \end{tabular}
 }
 \end{center}
 \vfill
-Modern deep learning architectures are built by composing the exact matrix factorisations, subspace projections and spectral graph operators developed throughout MATH 2740
+Modern deep learning architectures are built by composing the exact affine maps, matrix factorisations and subspace projections developed throughout MATH 2740
 \end{frame}
 
 
