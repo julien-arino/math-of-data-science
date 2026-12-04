@@ -32,7 +32,7 @@ knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
 \begin{document}
 
 % Set up cross-references and counter persistence
-\setcounter{theorem}{178}
+\setcounter{theorem}{180}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

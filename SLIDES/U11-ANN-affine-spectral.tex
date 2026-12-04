@@ -198,12 +198,27 @@ When applied to a vector $\bz \in \IR^p$ or matrix $Z \in \M_{np}$, a scalar act
 \maxFrameImage{FIGS/U11-plot-activations-1.pdf}
 
 
-\begin{frame}{Single-layer perceptrons on Boolean logic gates: OR and AND}
-Consider binary inputs $\bx = (x_1, x_2)^T \in \{0, 1\}^2$ with the Heaviside step activation $H(z)$
+% Colour-coded point markers for the logic-gate and XOR slides
+\definecolor{xorBlue}{RGB}{0,114,178}
+\definecolor{xorDarkGreen}{RGB}{0,115,75}
+\definecolor{xorMagenta}{RGB}{185,45,130}
+\definecolor{xorGreen}{RGB}{0,158,115}
+\definecolor{xorGold}{RGB}{230,159,0}
+\newcommand{\xorpt}[2]{\fill[#2] (#1) circle[radius=3.5pt];}
+\newcommand{\xorsplit}[3]{%
+  \begin{scope}[shift={(#1)}]
+    \fill[#2] (0, 3.5pt) arc[start angle=90, end angle=270, radius=3.5pt] -- cycle;
+    \fill[#3] (0, -3.5pt) arc[start angle=-90, end angle=90, radius=3.5pt] -- cycle;
+  \end{scope}%
+}
+\newcommand{\xorring}[1]{\draw[black, line width=1.05pt] (#1) circle[radius=5.0pt];}
+
+
+\begin{frame}{Single-layer perceptron on the OR gate}
+Consider binary inputs $\bx = (x_1, x_2)^T \in \{0, 1\}^2$ with Heaviside step activation $H(z)$
 \vfill
-\begin{columns}[t]
-\begin{column}{0.48\textwidth}
-\textbf{Logical OR gate}:
+\begin{columns}[c]
+\begin{column}{0.47\textwidth}
 \begin{center}
 \begin{tabular}{cc|c|c}
 \toprule
@@ -216,10 +231,42 @@ $x_1$ & $x_2$ & $z = x_1 + x_2 - 0.5$ & $H(z)$ \\
 \bottomrule
 \end{tabular}
 \end{center}
-Solved by $\bw = (1, 1)^T$ and $b = -0.5$
+\vspace{0.25cm}
+\centering
+$\bw = (1, 1)^T$, \quad $b = -0.5$
 \end{column}
-\begin{column}{0.48\textwidth}
-\textbf{Logical AND gate}:
+\begin{column}{0.51\textwidth}
+\begin{center}
+\begin{tikzpicture}[scale=0.82, every node/.style={transform shape}, >=Latex]
+    \node[cloud, fill=blue!15, minimum width=0.95cm] (x1) at (0, 1.35) {$x_1$};
+    \node[cloud, fill=blue!15, minimum width=0.95cm] (x2) at (0, 0) {$x_2$};
+    \node[cloud, fill=orange!25, minimum width=0.95cm] (x0) at (0, -1.35) {$1$};
+
+    \node[draw, circle, thick, fill=yellow!20, minimum size=1.1cm] (sum) at (2.8, 0) {$z$};
+    \node[draw, rectangle, rounded corners, thick, fill=red!15, minimum width=1.15cm, minimum height=0.85cm] (act) at (4.8, 0) {$H(z)$};
+    \node (out) at (6.3, 0) {$a$};
+
+    \draw[->, thick] (x1) -- node[midway, above, sloped, font=\footnotesize] {$w_1 = 1$} (sum);
+    \draw[->, thick] (x2) -- node[midway, above, font=\footnotesize] {$w_2 = 1$} (sum);
+    \draw[->, thick, orange!80!black] (x0) -- node[midway, below, sloped, font=\footnotesize] {$b = -0.5$} (sum);
+    \draw[->, very thick] (sum) -- node[midway, above, font=\footnotesize] {$z$} (act);
+    \draw[->, very thick] (act) -- (out);
+
+    \node[font=\footnotesize] at (3.2, -2.05) {$z = x_1 + x_2 - 0.5$};
+\end{tikzpicture}
+\end{center}
+\end{column}
+\end{columns}
+\vfill
+The line $x_1 + x_2 - 0.5 = 0$ separates $(0, 0)$ from the three class-$1$ points in $\IR^2$
+\end{frame}
+
+
+\begin{frame}{Single-layer perceptron on the AND gate}
+Consider binary inputs $\bx = (x_1, x_2)^T \in \{0, 1\}^2$ with Heaviside step activation $H(z)$
+\vfill
+\begin{columns}[c]
+\begin{column}{0.47\textwidth}
 \begin{center}
 \begin{tabular}{cc|c|c}
 \toprule
@@ -232,36 +279,119 @@ $x_1$ & $x_2$ & $z = x_1 + x_2 - 1.5$ & $H(z)$ \\
 \bottomrule
 \end{tabular}
 \end{center}
-Solved by $\bw = (1, 1)^T$ and $b = -1.5$
+\vspace{0.25cm}
+\centering
+$\bw = (1, 1)^T$, \quad $b = -1.5$
+\end{column}
+\begin{column}{0.51\textwidth}
+\begin{center}
+\begin{tikzpicture}[scale=0.82, every node/.style={transform shape}, >=Latex]
+    \node[cloud, fill=blue!15, minimum width=0.95cm] (x1) at (0, 1.35) {$x_1$};
+    \node[cloud, fill=blue!15, minimum width=0.95cm] (x2) at (0, 0) {$x_2$};
+    \node[cloud, fill=orange!25, minimum width=0.95cm] (x0) at (0, -1.35) {$1$};
+
+    \node[draw, circle, thick, fill=yellow!20, minimum size=1.1cm] (sum) at (2.8, 0) {$z$};
+    \node[draw, rectangle, rounded corners, thick, fill=red!15, minimum width=1.15cm, minimum height=0.85cm] (act) at (4.8, 0) {$H(z)$};
+    \node (out) at (6.3, 0) {$a$};
+
+    \draw[->, thick] (x1) -- node[midway, above, sloped, font=\footnotesize] {$w_1 = 1$} (sum);
+    \draw[->, thick] (x2) -- node[midway, above, font=\footnotesize] {$w_2 = 1$} (sum);
+    \draw[->, thick, orange!80!black] (x0) -- node[midway, below, sloped, font=\footnotesize] {$b = -1.5$} (sum);
+    \draw[->, very thick] (sum) -- node[midway, above, font=\footnotesize] {$z$} (act);
+    \draw[->, very thick] (act) -- (out);
+
+    \node[font=\footnotesize] at (3.2, -2.05) {$z = x_1 + x_2 - 1.5$};
+\end{tikzpicture}
+\end{center}
 \end{column}
 \end{columns}
 \vfill
-In both cases, a single line $x_1 + x_2 + b = 0$ separates the class-$0$ points from the class-$1$ points in $\IR^2$
+Same normal vector $\bw = (1, 1)^T$ as OR, shifted by $b = -1.5$ so only $(1, 1)$ lies in $\{z > 0\}$
 \end{frame}
 
 
-\begin{frame}{The perceptron and Widrow-Hoff learning rule in vector form}
-How does a single neuron learn its augmented weight vector $\hat{\bw} = (\bw^T, b)^T \in \IR^{p+1}$ from labelled training pairs $\big\{(\bx_i, y_i)\big\}_{i=1}^n$ with $y_i \in \{0, 1\}$?
+\begin{frame}{Finding OR weights with a hard-margin SVM}
+Recall Unit~06: a hard-margin SVM finds the maximum-margin separating hyperplane
 \vfill
-In \defword{supervised error-correction learning} (Widrow-Hoff / delta rule), when input $\hat{\bx}_i = (\bx_i^T, 1)^T$ produces output $\hat{y}_i = H\big((\hat{\bw}^{(t)})^T \hat{\bx}_i\big)$, we update the weight vector by
-\[
-\hat{\bw}^{(t+1)} = \hat{\bw}^{(t)} + \eta \big(y_i - \hat{y}_i\big) \hat{\bx}_i
-\]
-where $\eta > 0$ is the \defword{learning rate}
-\vfill
-\textbf{Geometric meaning via inner products}:
+\begin{columns}[c]
+\begin{column}{0.60\textwidth}
 \begin{itemize}
-\item If $\hat{y}_i = y_i$ (correct prediction), $\hat{\bw}^{(t+1)} = \hat{\bw}^{(t)}$ (no change)
-\item If $y_i = 1$ but $\hat{y}_i = 0$ (false negative), $\hat{\bw}^{(t+1)} = \hat{\bw}^{(t)} + \eta \hat{\bx}_i$, so the new pre-activation on $\hat{\bx}_i$ strictly increases:
+\item Recode OR outputs as $y \in \{-1, +1\}$: $(0, 0) \mapsto -1$; $(1, 0)$, $(0, 1)$ and $(1, 1) \mapsto +1$
+\item Support vectors lie on $\H_{\pm 1} = \{\bx : \bw^T \bx + b = \pm 1\}$:
+\begin{itemize}
+\item $(0, 0) \in \H_{-1}$: $b = -1$
+\item $(1, 0) \in \H_{+1}$: $w_1 + b = 1 \implies w_1 = 2$
+\item $(0, 1) \in \H_{+1}$: $w_2 + b = 1 \implies w_2 = 2$
+\end{itemize}
+\item Check $(1, 1)$: $2(1) + 2(1) - 1 = 3 > 1$ (inside $+1$ side)
+\item Margin width: $\gamma = 2/\|\bw\| = 2/\sqrt{8} = 1/\sqrt{2}$
+\end{itemize}
+\end{column}
+\begin{column}{0.38\textwidth}
+\begin{center}
+\begin{tikzpicture}[scale=2.05, auto, >=Latex]
+    \fill[importantcolour!10] (-0.2, 0.2) -- (0.2, -0.2) -- (1.2, -0.2) -- (-0.2, 1.2) -- cycle;
+    \draw[step=1cm, gray!25, very thin] (-0.3,-0.3) grid (1.35,1.35);
+    \draw[thick, ->] (-0.3,0) -- (1.42,0) node[right, font=\footnotesize] {$x_1$};
+    \draw[thick, ->] (0,-0.3) -- (0,1.42) node[above, font=\footnotesize] {$x_2$};
+    \draw[thick, gray!70!black, dashed] (-0.2, 0.2) -- (0.2, -0.2);
+    \draw[thick, gray!70!black, dashed] (-0.2, 1.2) -- (1.2, -0.2);
+    \draw[very thick, importantcolour] (-0.2, 0.7) -- (0.7, -0.2);
+    \node[font=\scriptsize, text=gray!70!black] at (-0.22, 0.30) {$\H_{-1}$};
+    \node[font=\scriptsize, text=importantcolour] at (0.36, 0.30) {$\H$};
+    \node[font=\scriptsize, text=gray!70!black] at (0.82, 0.36) {$\H_{+1}$};
+    \xorpt{0,0}{xorBlue}\xorring{0,0}
+    \xorpt{1,0}{xorDarkGreen}\xorring{1,0}
+    \xorpt{0,1}{xorDarkGreen}\xorring{0,1}
+    \xorpt{1,1}{xorDarkGreen}
+    \node[font=\scriptsize, fill=white, draw=gray!40, inner sep=2pt] at (0.82, 1.32) {$\bigcirc$ support vectors};
+\end{tikzpicture}
+\end{center}
+\end{column}
+\end{columns}
+\vfill
+By scale invariance (Unit~06), dividing $\bw = (2, 2)^T$ and $b = -1$ by $2$ recovers the OR perceptron $\bw = (1, 1)^T$, $b = -0.5$ with maximum margin
+\end{frame}
+
+
+\begin{frame}[importantcolour]{Perceptron learning algorithm (single layer \& single output)}
+\textbf{Inputs}: labelled training pairs $\big\{(\bx_i, y_i)\big\}_{i=1}^n$ with $\bx_i \in \IR^p$, $y_i \in \{0, 1\}$, \textbf{learning rate} $\eta > 0$ and initial augmented weights $\hat{\bw}^{(0)} \in \IR^{p+1}$
+\vfill
+\textbf{Setup}: augment each input vector to $\hat{\bx}_i = (\bx_i^T, 1)^T \in \IR^{p+1}$
+\vfill
+\textbf{Iteration} (at step $t = 0, 1, 2, \ldots$, given a training pair $(\hat{\bx}_i, y_i)$):
+\begin{enumerate}
+\item Compute pre-activation $z = \big(\hat{\bw}^{(t)}\big)^T \hat{\bx}_i$
+\item Compute prediction $\hat{y}_i = H(z)$ ($1$ if $z > 0$, $0$ if $z \le 0$)
+\item Compute error $e_i = y_i - \hat{y}_i \in \{-1, 0, 1\}$
+\item Update the augmented weight vector
+\[
+\hat{\bw}^{(t+1)} = \hat{\bw}^{(t)} + \eta \, e_i \, \hat{\bx}_i = \hat{\bw}^{(t)} + \eta \big(y_i - \hat{y}_i\big) \hat{\bx}_i
+\]
+\end{enumerate}
+\vfill
+\textbf{Stopping}: repeat passes over the training set until $e_i = 0$ for all $i = 1, \ldots, n$ (or a maximum number of steps is reached)
+\end{frame}
+
+
+\begin{frame}{Geometric interpretation of the perceptron update}
+In \defword{supervised error-correction learning} (Widrow-Hoff / delta rule), the update $\hat{\bw}^{(t+1)} = \hat{\bw}^{(t)} + \eta \big(y_i - \hat{y}_i\big) \hat{\bx}_i$ acts directly on inner products:
+\vfill
+\begin{itemize}
+\item \textbf{Correct prediction} ($\hat{y}_i = y_i$): $e_i = 0$, so $\hat{\bw}^{(t+1)} = \hat{\bw}^{(t)}$ (no change)
+\vfill
+\item \textbf{False negative} ($y_i = 1$, $\hat{y}_i = 0$): $e_i = +1$, so $\hat{\bw}^{(t+1)} = \hat{\bw}^{(t)} + \eta \hat{\bx}_i$ and the pre-activation on $\hat{\bx}_i$ strictly increases
 \[
 \big(\hat{\bw}^{(t+1)}\big)^T \hat{\bx}_i = \big(\hat{\bw}^{(t)}\big)^T \hat{\bx}_i + \eta \|\hat{\bx}_i\|_2^2 > \big(\hat{\bw}^{(t)}\big)^T \hat{\bx}_i
 \]
-tilting the hyperplane normal $\hat{\bw}$ towards $\hat{\bx}_i$!
+tilting the hyperplane normal $\hat{\bw}$ towards $\hat{\bx}_i$
+\vfill
+\item \textbf{False positive} ($y_i = 0$, $\hat{y}_i = 1$): $e_i = -1$, so $\hat{\bw}^{(t+1)} = \hat{\bw}^{(t)} - \eta \hat{\bx}_i$ and $\big(\hat{\bw}^{(t+1)}\big)^T \hat{\bx}_i$ strictly decreases, tilting $\hat{\bw}$ away from $\hat{\bx}_i$
 \end{itemize}
 \end{frame}
 
 
-\begin{frame}{Worked trace: learning OR, setup (1/4)}
+\begin{frame}{Learning OR (1/4): setup}
 We want a single perceptron to learn the OR gate on $\{0, 1\}^2$ by finding weights $\bw = (w_1, w_2)^T$ and bias $b$, stored together as $\hat{\bw}^{(t)} = \big(w_1^{(t)}, w_2^{(t)}, b^{(t)}\big)^T$
 \vfill
 Each input $\bx = (x_1, x_2)^T$ is augmented to $\hat{\bx} = (x_1, x_2, 1)^T$, and we initialise $\hat{\bw}^{(0)} = (0, 0, 0)^T$ with learning rate $\eta = 0.1$
@@ -276,7 +406,7 @@ For any training pair $(\bx, y)$ at iteration $t$, one perceptron step proceeds 
 \end{frame}
 
 
-\begin{frame}{Worked trace: learning OR, step 1 (2/4)}
+\begin{frame}{Learning OR (2/4): step 1}
 Starting from $\hat{\bw}^{(0)} = (0, 0, 0)^T$, present the training pair $\bx = (1, 1)^T$ with target $y = 1$, giving $\hat{\bx} = (1, 1, 1)^T$
 \vfill
 \begin{enumerate}
@@ -294,7 +424,7 @@ z = \big(\hat{\bw}^{(0)}\big)^T \hat{\bx} = \begin{pmatrix} 0 & 0 & 0 \end{pmatr
 \end{frame}
 
 
-\begin{frame}{Worked trace: learning OR, step 2 (3/4)}
+\begin{frame}{Learning OR (3/4): step 2}
 Using $\hat{\bw}^{(1)} = (0.1, 0.1, 0.1)^T$, present the training pair $\bx = (0, 0)^T$ with target $y = 0$, giving $\hat{\bx} = (0, 0, 1)^T$
 \vfill
 \begin{enumerate}
@@ -312,7 +442,7 @@ z = \big(\hat{\bw}^{(1)}\big)^T \hat{\bx} = \begin{pmatrix} 0.1 & 0.1 & 0.1 \end
 \end{frame}
 
 
-\begin{frame}{Worked trace: learning OR, verification (4/4)}
+\begin{frame}{Learning OR (4/4): verification}
 After two updates we have $\hat{\bw}^{(2)} = (0.1, 0.1, 0)^T$, i.e., $\bw = (0.1, 0.1)^T$ and $b = 0$, so the pre-activation is
 \[
 z = \big(\hat{\bw}^{(2)}\big)^T \hat{\bx} = 0.1 x_1 + 0.1 x_2 + 0 = 0.1 x_1 + 0.1 x_2
@@ -336,6 +466,56 @@ Every error is $0$, so no further weight updates occur and the perceptron has le
 \end{frame}
 
 
+\begin{frame}{Learning OR: presentation order matters}
+Starting again from $\hat{\bw}^{(0)} = (0, 0, 0)^T$ with $\eta = 0.1$, suppose we present $(1, 0)$ and $(0, 1)$ first
+\vfill
+\begin{center}
+\small
+\begin{tabular}{c|cc|ccc|l}
+\toprule
+Step & Input $\bx$ & $y$ & $z$ & $\hat{y}$ & $e$ & Updated $\hat{\bw}^T$ \\
+\midrule
+1 & $(1, 0)$ & 1 & $0$ & 0 & $+1$ & $(0.1,\; 0,\; 0.1)$ \\
+2 & $(0, 1)$ & 1 & $0.1$ & 1 & $0$ & $(0.1,\; 0,\; 0.1)$ (right only via $b = 0.1$) \\
+3 & $(0, 0)$ & 0 & $0.1$ & 1 & $-1$ & $(0.1,\; 0,\; 0)$ \\
+4 & $(1, 1)$ & 1 & $0.1$ & 1 & $0$ & $(0.1,\; 0,\; 0)$ (still fails on $(0, 1)$) \\
+\midrule
+5 & $(0, 1)$ & 1 & $0$ & 0 & $+1$ & $(0.1,\; 0.1,\; 0.1)$ \\
+6 & $(0, 0)$ & 0 & $0.1$ & 1 & $-1$ & $(0.1,\; 0.1,\; 0)$ (all $4$ points now correct) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vfill
+\begin{itemize}
+\item After epoch~1 (steps 1--4), fixing $(0, 0)$ broke $(0, 1)$ because $w_2$ was still $0$
+\item Learning OR in two steps earlier was lucky; in general, training requires multiple passes (\defword{epochs}) over the data
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Training, validation and test sets}
+After seeing only $(1, 0)$ and $(0, 1)$, $\hat{\bw} = (0.1, 0, 0.1)^T$ gave zero error on both points yet failed on the unseen input $(0, 0)$
+\vfill
+\begin{center}
+\begin{tikzpicture}[scale=0.95, every node/.style={transform shape}]
+  \fill[othercolour!20, draw=othercolour, thick] (0, 0) rectangle (6.6, 0.72);
+  \node[font=\footnotesize\bfseries] at (3.3, 0.36) {Training set (e.g., 60--70\%)};
+  \fill[orange!20, draw=importantcolour, thick] (6.6, 0) rectangle (8.8, 0.72);
+  \node[font=\footnotesize\bfseries] at (7.7, 0.36) {Validation};
+  \fill[xorGreen!20, draw=xorDarkGreen, thick] (8.8, 0) rectangle (11.0, 0.72);
+  \node[font=\footnotesize\bfseries] at (9.9, 0.36) {Test};
+\end{tikzpicture}
+\end{center}
+\vfill
+Real datasets never cover every possible input, so we split labelled data into three disjoint subsets:
+\begin{itemize}
+\item \defword{Training set}: used to update the parameters ($\bw, b$) over multiple epochs
+\item \defword{Validation set}: held out from parameter updates; used to tune choices such as learning rate $\eta$, network size and when to stop training
+\item \defword{Test set}: untouched until the end to estimate performance on unseen data and detect \defword{overfitting} (zero training error but poor generalisation)
+\end{itemize}
+\end{frame}
+
+
 \begin{frame}{Why a single neuron fails on XOR (Minsky and Papert, 1969)}
 Now consider the \defword{exclusive OR (XOR)} truth table on $\{0, 1\}^2$
 \[
@@ -352,22 +532,6 @@ Suppose a single neuron with weights $\bw = (w_1, w_2)^T$ and bias $b$ could rep
 \vfill
 Adding the second and third inequalities gives $w_1 + w_2 + 2b > 0$. Since $b \le 0$, this implies $w_1 + w_2 + b \ge w_1 + w_2 + 2b > 0$, contradicting $w_1 + w_2 + b \le 0$
 \end{frame}
-
-
-% Colour-coded point markers for the XOR slides
-\definecolor{xorBlue}{RGB}{0,114,178}
-\definecolor{xorDarkGreen}{RGB}{0,115,75}
-\definecolor{xorMagenta}{RGB}{185,45,130}
-\definecolor{xorGreen}{RGB}{0,158,115}
-\definecolor{xorGold}{RGB}{230,159,0}
-\newcommand{\xorpt}[2]{\fill[#2] (#1) circle[radius=3.5pt];}
-\newcommand{\xorsplit}[3]{%
-  \begin{scope}[shift={(#1)}]
-    \fill[#2] (0, 3.5pt) arc[start angle=90, end angle=270, radius=3.5pt] -- cycle;
-    \fill[#3] (0, -3.5pt) arc[start angle=-90, end angle=90, radius=3.5pt] -- cycle;
-  \end{scope}%
-}
-\newcommand{\xorring}[1]{\draw[black, line width=1.05pt] (#1) circle[radius=5.0pt];}
 
 
 \begin{frame}{Linear separability: OR vs XOR in $\IR^2$}
@@ -1050,6 +1214,45 @@ which is a single affine map with $W = W^{(2)} W^{(1)}$ and $\bb = W^{(2)} \bb^{
 \end{frame}
 
 
+\begin{frame}{Example of the XOR function (1/2): linear network}
+On the XOR inputs $(0,0), (1,0), (0,1), (1,1)$ (targets $0, 1, 1, 0$), dropping ReLU ($\sigma_1 = \mathrm{id}$) sends $Z^{(1)}$ straight to layer 2: $Z^{(2)} = Z^{(1)}\bw + b\11_4$
+\vfill
+Extending $\hat{\bx} = (\bx^T, 1)^T$ to batches, appending $\11_4$ forms the \defword{bias-augmented matrix} $\hat{Z}^{(1)} = [\, Z^{(1)} \mid \11_4 \,]$ so $Z^{(2)} = \hat{Z}^{(1)}\hat{\bw}$ with $\hat{\bw} = (w_1, w_2, b)^T$
+\vfill
+\[
+Z^{(2)}
+= Z^{(1)}\bw + b\11_4
+= \underbrace{\begin{pmatrix} 0 & -1 & 1 \\ 1 & 0 & 1 \\ 1 & 0 & 1 \\ 2 & 1 & 1 \end{pmatrix}}_{\hat{Z}^{(1)} = [\, Z^{(1)} \mid \11_4 \,]}
+  \underbrace{\begin{pmatrix} w_1 \\ w_2 \\ b \end{pmatrix}}_{\hat{\bw}}
+= \begin{pmatrix} b - w_2 \\ w_1 + b \\ w_1 + b \\ 2w_1 + w_2 + b \end{pmatrix}
+\]
+\vfill
+\begin{itemize}
+\item Since $\text{col}_2 = \text{col}_1 - \text{col}_3$, the columns of $\hat{Z}^{(1)}$ are linearly dependent and $\text{row } 1 + \text{row } 4 = 2(w_1 + b) = 2 \cdot \text{row } 2$ ($w_2$ cancels)
+\item If rows 1 and 4 are $\le 0$ (class 0), rows 2 and 3 must also be $\le 0$: no $(w_1, w_2, b)$ separates XOR, matching Theorem~\ref{th:affine-collapse}
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Example of the XOR function (2/2): nonlinear network}
+Restoring $\sigma_1(z) = \max(0, z)$ entrywise changes only the $(1, 2)$ entry of $Z^{(1)}$ from $-1$ to $0$, giving $A^{(1)}$ and its bias-augmented matrix $\hat{A}^{(1)} = [\, A^{(1)} \mid \11_4 \,]$
+\vfill
+\[
+Z^{(2)}
+= A^{(1)}\bw + b\11_4
+= \underbrace{\begin{pmatrix} 0 & 0 & 1 \\ 1 & 0 & 1 \\ 1 & 0 & 1 \\ 2 & 1 & 1 \end{pmatrix}}_{\hat{A}^{(1)} = [\, A^{(1)} \mid \11_4 \,]}
+  \underbrace{\begin{pmatrix} w_1 \\ w_2 \\ b \end{pmatrix}}_{\hat{\bw}}
+= \begin{pmatrix} b \\ w_1 + b \\ w_1 + b \\ 2w_1 + w_2 + b \end{pmatrix}
+\]
+\vfill
+\begin{itemize}
+\item That single clip breaks $\text{col}_2 = \text{col}_1 - \text{col}_3$: the three columns of $\hat{A}^{(1)}$ are now linearly independent and $w_2$ acts solely on row 4
+\item We can therefore solve directly for $Z^{(2)} = (-1, 1, 1, -1)^T$: row 1 gives $b = -1$, rows 2--3 give $w_1 + b = 1 \implies w_1 = 2$ and row 4 gives $2w_1 + w_2 + b = -1 \implies w_2 = -4$
+\item Thus $\hat{\bw} = (2, -4, -1)^T$ yields $Z^{(2)} = (-1, 1, 1, -1)^T$ and $\sigma_2(Z^{(2)}) = (0, 1, 1, 0)^T$, separating XOR cleanly
+\end{itemize}
+\end{frame}
+
+
 \begin{frame}{Rank bottleneck bound for deep linear networks}
 Not only does a deep linear network collapse into a single matrix $W = W^{(L)} \cdots W^{(1)}$, the rank of $W$ is choked by the narrowest layer in the network
 \vfill
@@ -1086,7 +1289,7 @@ Non-linear activations $\sigma_\ell$ bend the coordinate hyperplanes at each lay
 \end{frame}
 
 
-\begin{frame}{Example by hand: collapsing a linear network (1/3)}
+\begin{frame}{Collapsing a linear network (1/4): effective weights}
 Consider a 2-layer linear network mapping $\IR^3 \to \IR^2 \to \IR^3$ ($\sigma_1 = \sigma_2 = \mathrm{id}$) with
 \[
 W^{(1)} = \begin{pmatrix} 1 & 2 & -1 \\ 0 & 1 & 1 \end{pmatrix} \qquad
@@ -1107,7 +1310,7 @@ W
 \end{frame}
 
 
-\begin{frame}{Example by hand: bias and numerical check (2/3)}
+\begin{frame}{Collapsing a linear network (2/4): effective bias}
 \textbf{Step 2 (effective bias $\bb = W^{(2)} \bb^{(1)} + \bb^{(2)} \in \IR^3$)}
 \[
 \bb
@@ -1117,16 +1320,40 @@ W
 = \begin{pmatrix} 1 \\ 1 \\ 1 \end{pmatrix}
 \]
 \vfill
-\textbf{Step 3 (sanity check on $\bx = (1, 0, 1)^T$)}: compare layer-by-layer evaluation with $W\bx + \bb$
-\begin{itemize}
-\item \textbf{Layer 1}: $\ba^{(1)} = W^{(1)} \bx + \bb^{(1)} = (1 - 1, \; 0 + 1)^T + (1, -1)^T = (0, 1)^T + (1, -1)^T = (1, 0)^T$
-\item \textbf{Layer 2}: $\ba^{(2)} = W^{(2)} \ba^{(1)} + \bb^{(2)} = (2, -1, 1)^T + (0, 2, 1)^T = (2, 1, 2)^T$
-\item \textbf{Collapsed map}: $W\bx + \bb = (2 - 1, \; -1 + 1, \; 1 + 0)^T + (1, 1, 1)^T = (1, 0, 1)^T + (1, 1, 1)^T = (2, 1, 2)^T$
-\end{itemize}
+Combining Steps 1 and 2, the entire 2-layer linear network collapses to the single affine map
+\[
+f(\bx) = W\bx + \bb
+= \begin{pmatrix} 2 & 5 & -1 \\ -1 & -2 & 1 \\ 1 & 3 & 0 \end{pmatrix} \bx + \begin{pmatrix} 1 \\ 1 \\ 1 \end{pmatrix}
+\]
 \end{frame}
 
 
-\begin{frame}{Example by hand: verifying the rank bottleneck (3/3)}
+\begin{frame}{Collapsing a linear network (3/4): numerical check}
+\textbf{Step 3 (check on $\bx = (1, 0, 1)^T$)}: compare layer-by-layer evaluation with $W\bx + \bb$
+\vfill
+\textbf{Layer-by-layer evaluation}
+\begin{align*}
+\ba^{(1)} = W^{(1)}\bx + \bb^{(1)}
+&= \begin{pmatrix} 1 & 2 & -1 \\ 0 & 1 & 1 \end{pmatrix} \begin{pmatrix} 1 \\ 0 \\ 1 \end{pmatrix} + \begin{pmatrix} 1 \\ -1 \end{pmatrix}
+= \begin{pmatrix} 0 \\ 1 \end{pmatrix} + \begin{pmatrix} 1 \\ -1 \end{pmatrix}
+= \begin{pmatrix} 1 \\ 0 \end{pmatrix} \\[4pt]
+\ba^{(2)} = W^{(2)}\ba^{(1)} + \bb^{(2)}
+&= \begin{pmatrix} 2 & 1 \\ -1 & 0 \\ 1 & 1 \end{pmatrix} \begin{pmatrix} 1 \\ 0 \end{pmatrix} + \begin{pmatrix} 0 \\ 2 \\ 1 \end{pmatrix}
+= \begin{pmatrix} 2 \\ -1 \\ 1 \end{pmatrix} + \begin{pmatrix} 0 \\ 2 \\ 1 \end{pmatrix}
+= \begin{pmatrix} 2 \\ 1 \\ 2 \end{pmatrix}
+\end{align*}
+\vfill
+\textbf{Collapsed map}
+\[
+W\bx + \bb
+= \begin{pmatrix} 2 & 5 & -1 \\ -1 & -2 & 1 \\ 1 & 3 & 0 \end{pmatrix} \begin{pmatrix} 1 \\ 0 \\ 1 \end{pmatrix} + \begin{pmatrix} 1 \\ 1 \\ 1 \end{pmatrix}
+= \begin{pmatrix} 1 \\ 0 \\ 1 \end{pmatrix} + \begin{pmatrix} 1 \\ 1 \\ 1 \end{pmatrix}
+= \begin{pmatrix} 2 \\ 1 \\ 2 \end{pmatrix}
+\]
+\end{frame}
+
+
+\begin{frame}{Collapsing a linear network (4/4): rank bottleneck}
 \textbf{Step 4 (rank bottleneck)}: although $W \in \M_3$ is a $3 \times 3$ matrix, Theorem~\ref{th:rank-bottleneck} guarantees that because the hidden layer has width $p_1 = 2$
 \[
 \rank(W) \le \min(3, 2, 3) = 2 < 3
@@ -1142,40 +1369,11 @@ Since $R_1$ and $R_2$ are not scalar multiples of each other, $\rank(W) = 2$
 \end{frame}
 
 
-\begin{frame}{How ReLU breaks the affine collapse on XOR (1/2)}
-In our XOR example, the hidden pre-activation matrix $Z^{(1)}$ and its bias-augmented matrix $\hat{Z}^{(1)} = [\, Z^{(1)} \mid \11_4 \,]$ are
-\[
-Z^{(1)} = \begin{pmatrix} 0 & -1 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix} \qquad
-\hat{Z}^{(1)} = \big[\, Z^{(1)} \;\big|\; \11_4 \,\big] = \begin{pmatrix} 0 & -1 & 1 \\ 1 & 0 & 1 \\ 1 & 0 & 1 \\ 2 & 1 & 1 \end{pmatrix}
-\]
-\vfill
-Notice that $\text{col}_2 = \text{col}_1 - \text{col}_3$ in every row ($0-1 = -1$, $1-1 = 0$, $2-1 = 1$), so the three columns of $\hat{Z}^{(1)}$ are linearly dependent and $\rank(\hat{Z}^{(1)}) = 2$
-\vfill
-Thus any affine output $Z^{(1)}\bw + b\11_4$ has the form $\alpha(0, 1, 1, 2)^T + \beta(1, 1, 1, 1)^T = (\beta, \alpha+\beta, \alpha+\beta, 2\alpha+\beta)^T$, where entry 2 is always the midpoint of entries 1 and 4, so XOR cannot be separated
-\end{frame}
-
-
-\begin{frame}{How ReLU breaks the affine collapse on XOR (2/2)}
-Applying $\operatorname{ReLU}(z) = \max(0, z)$ entrywise changes only the $(1, 2)$ entry from $-1$ to $0$, giving
-\[
-A^{(1)} = \begin{pmatrix} 0 & 0 \\ 1 & 0 \\ 1 & 0 \\ 2 & 1 \end{pmatrix} \qquad
-\hat{A}^{(1)} = \big[\, A^{(1)} \;\big|\; \11_4 \,\big] = \begin{pmatrix} 0 & 0 & 1 \\ 1 & 0 & 1 \\ 1 & 0 & 1 \\ 2 & 1 & 1 \end{pmatrix}
-\]
-\vfill
-Check column independence of $\hat{A}^{(1)}$ by solving $c_1 \text{col}_1 + c_2 \text{col}_2 + c_3 \text{col}_3 = \b0$:
-\begin{itemize}
-\item Row 1 gives $c_3 = 0$, row 2 gives $c_1 + c_3 = 0 \implies c_1 = 0$ and row 4 gives $2c_1 + c_2 + c_3 = 0 \implies c_2 = 0$
-\end{itemize}
-\vfill
-Hence $\rank(\hat{A}^{(1)}) = 3$: a single coordinate-wise ReLU raised the augmented rank from $2$ to $3$, and now $A^{(1)}(2, -4)^T - \11_4 = (-1, 1, 1, -1)^T$ separates XOR cleanly
-\end{frame}
-
-
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%
-\SSsection{Linear autoencoders and subspace projections (bridge to PCA)}
+\SSsection{Linear autoencoders, subspace projections and PCA}
 
 \begin{frame}{When a rank bottleneck is a feature, not a bug!}
 In supervised classification, an unintended rank bottleneck restricts the expressive power of a linear network
@@ -1229,6 +1427,25 @@ Z = \widetilde{X} W_1 \in \M_{nk}
 \end{frame}
 
 
+\begin{frame}{Measuring matrix error: the Frobenius norm}
+To measure how close a reconstructed matrix $\hat{X}$ is to $\widetilde{X}$, we extend the Euclidean vector norm to matrices
+\vfill
+\begin{definition}[Frobenius norm]
+\label{def:frobenius-norm}
+The \defword{Frobenius norm} of a matrix $A = [a_{ij}] \in \M_{np}$ is the Euclidean norm of all $np$ entries viewed as a vector in $\IR^{np}$
+\[
+\|A\|_F = \sqrt{\sum_{i=1}^n \sum_{j=1}^p a_{ij}^2}
+\]
+\end{definition}
+\vfill
+Summing row by row (with rows $\ba_i^T \in \IR^p$) or via the trace yields
+\[
+\|A\|_F^2 = \sum_{i=1}^n \|\ba_i\|_2^2 = \tr(A^T A) = \tr(A A^T) = \sum_{j=1}^r \sigma_j^2
+\]
+where $\sigma_1, \ldots, \sigma_r$ are the nonzero singular values of $A$
+\end{frame}
+
+
 \begin{frame}{Linear autoencoder training objective}
 The linear autoencoder is trained to minimise the \defword{squared Frobenius reconstruction error} between the centred data $\widetilde{X}$ and its reconstruction $\hat{X} = \widetilde{X} W_1 W_2$:
 \vfill
@@ -1242,20 +1459,39 @@ In words, we seek an encoder-decoder pair $(W_1, W_2)$ passing through a $k$-dim
 
 
 \begin{frame}{Bridge to SVD (Unit 04) and PCA (Unit 05)}
-Let us connect the linear autoencoder problem directly to the Eckart-Young theorem (Unit 04) and principal component analysis (Unit 05)
+We now connect the linear autoencoder objective to the singular value decomposition (Unit 04) and principal component analysis (Unit 05)
 \vfill
 \begin{itemize}
-\item Recall that the centred data matrix $\widetilde{X} \in \M_{np}$ has singular value decomposition
+\item Recall that the centred data matrix $\widetilde{X} \in \M_{np}$ has SVD
 \[
-\widetilde{X} = U \Sigma V^T = \sum_{j=1}^r \sigma_j \bu_j \bv_j^T, \qquad \sigma_1 \ge \sigma_2 \ge \cdots \ge \sigma_r > 0
+\widetilde{X} = U \Sigma V^T = \sum_{j=1}^r \sigma_j \bu_j \bv_j^T \qquad \sigma_1 \ge \sigma_2 \ge \cdots \ge \sigma_r > 0
 \]
-where the right singular vectors $\bv_1, \ldots, \bv_p \in \IR^p$ are the orthonormal eigenvectors of the sample covariance matrix $S_X = \frac{1}{n-1} \widetilde{X}^T \widetilde{X}$ (\ie, the \textbf{principal axes})
+where the right singular vectors $\bv_1, \ldots, \bv_p \in \IR^p$ are the orthonormal eigenvectors of the sample covariance matrix $S_X = \widetilde{X}^T \widetilde{X}/(n-1)$ (i.e., the \textbf{principal axes})
 \vfill
 \item Let $V_k = [\bv_1, \ldots, \bv_k] \in \M_{pk}$ collect the top $k$ principal axes. In Unit 05, the rank-$k$ PCA reconstruction of $\widetilde{X}$ was shown to be
 \[
 \widetilde{X}_k = U_k \Sigma_k V_k^T = (\widetilde{X} V_k) V_k^T = \widetilde{X} \big(V_k V_k^T\big)
 \]
 where $P_k = V_k V_k^T \in \M_p$ is the \defword{orthogonal projector} onto $\Span\{\bv_1, \ldots, \bv_k\}$
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Best rank-$k$ approximation: the Eckart-Young theorem}
+How close is the truncated SVD $A_k$ to $A$ among \emph{all} matrices of rank at most $k$?
+\vfill
+\begin{theorem}[Eckart-Young]
+\label{th:eckart-young}
+Let $A \in \M_{np}$ have SVD $A = \sum_{j=1}^r \sigma_j \bu_j \bv_j^T$ with $\sigma_1 \ge \cdots \ge \sigma_r > 0$.
+For any $1 \le k < r$, the truncated SVD $A_k = \sum_{j=1}^k \sigma_j \bu_j \bv_j^T$ is a best rank-$k$ approximation to $A$ in the Frobenius norm
+\[
+\min_{\substack{B \in \M_{np} \\ \rank(B) \le k}} \|A - B\|_F^2 = \|A - A_k\|_F^2 = \sum_{j=k+1}^r \sigma_j^2
+\]
+\end{theorem}
+\vfill
+\begin{itemize}
+\item We already used this exact idea for \textbf{image compression in Unit 04}, where keeping only the top $k$ singular values of a greyscale image matrix retains the most squared Frobenius energy for a given rank
+\item In a linear autoencoder, $\hat{X} = \widetilde{X} W_1 W_2$ has $\rank(\hat{X}) \le k$, so Eckart-Young gives an immediate lower bound on the reconstruction error
 \end{itemize}
 \end{frame}
 
