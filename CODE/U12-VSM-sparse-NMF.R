@@ -18,17 +18,21 @@ cat(input_setup)
 knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
 
 
-## ----r-tfidf-cosine,echo=TRUE-------------------------------------------------
-terms = c("matrix", "vector", "eigen", "rank", "graph", "vertex", "edge", "data")
+## ----r-tfidf-cosine-1,echo=TRUE,size='footnotesize'---------------------------
+terms = c("matrix", "vector", "eigen", "rank",
+          "graph", "vertex", "edge", "data")
 X = matrix(c(
   4, 3, 2, 1, 0, 0, 0, 5,  # d1: linear algebra
   3, 4, 0, 2, 0, 0, 0, 4,  # d2: linear algebra
   2, 1, 3, 2, 0, 0, 0, 6,  # d3: linear algebra
   0, 0, 0, 0, 4, 3, 2, 5,  # d4: graph theory
   0, 0, 0, 0, 3, 2, 4, 4,  # d5: graph theory
-  0, 1, 0, 0, 2, 4, 3, 5   # d6: graph theory (mentions "vector" once)
-), nrow = 6, ncol = 8, byrow = TRUE, dimnames = list(paste0("d", 1:6), terms))
+  0, 1, 0, 0, 2, 4, 3, 5   # d6: graph theory ("vector" x1)
+), nrow = 6, ncol = 8, byrow = TRUE,
+   dimnames = list(paste0("d", 1:6), terms))
 
+
+## ----r-tfidf-cosine-2,echo=TRUE,size='footnotesize'---------------------------
 # Right-multiplication by diagonal IDF matrix: X %*% D_IDF
 df_j = colSums(X > 0)
 idf_j = log(nrow(X) / df_j)
@@ -66,29 +70,29 @@ for (i in 1:6) for (j in 1:6) {
 }
 
 
-## ----r-nmf-als,echo=TRUE------------------------------------------------------
+## ----r-nmf-als,echo=TRUE,size='footnotesize'----------------------------------
 set.seed(2740)
 k = 2
-W = matrix(runif(nrow(X_tfidf) * k, 0.1, 1), nrow = nrow(X_tfidf), ncol = k)
+W = matrix(runif(nrow(X_tfidf) * k, 0.1, 1),
+           nrow = nrow(X_tfidf), ncol = k)
 H = matrix(0, nrow = k, ncol = ncol(X_tfidf))
 err_history = numeric(30)
 
 for (iter in 1:30) {
-  # Update H by least squares and clip negatives to 0
-  H = pmax(0, solve(t(W) %*% W + 1e-8 * diag(k), t(W) %*% X_tfidf))
-  # Update W by least squares and clip negatives to 0
-  W = pmax(0, t(solve(H %*% t(H) + 1e-8 * diag(k), H %*% t(X_tfidf))))
-  # Normalise rows of H and rescale columns of W accordingly
+  H = pmax(solve(t(W) %*% W + 1e-8 * diag(k),
+                 t(W) %*% X_tfidf), 0)
+  W = pmax(t(solve(H %*% t(H) + 1e-8 * diag(k),
+                   H %*% t(X_tfidf))), 0)
   h_norms = sqrt(rowSums(H^2))
   H = diag(1 / h_norms) %*% H
   W = W %*% diag(h_norms)
   err_history[iter] = sum((X_tfidf - W %*% H)^2)
 }
-rownames(W) = paste0("d", 1:6); colnames(W) = c("Topic_1", "Topic_2")
-rownames(H) = c("Topic_1", "Topic_2"); colnames(H) = terms
 
 
-## ----r-nmf-inspect,echo=TRUE--------------------------------------------------
+## ----r-nmf-inspect,echo=TRUE,size='footnotesize'------------------------------
+dimnames(W) = list(paste0("d", 1:6), c("Topic_1", "Topic_2"))
+dimnames(H) = list(c("Topic_1", "Topic_2"), terms)
 round(W, 2)
 round(H, 3)
 
