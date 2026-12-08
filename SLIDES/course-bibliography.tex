@@ -1,0 +1,443 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{parskip}
+\usepackage[colorlinks=true, linkcolor=linkblue, urlcolor=linkblue, citecolor=linkblue]{hyperref}
+
+% Okabe-Ito colourblind-safe palette matching the course slides
+\definecolor{linkblue}{RGB}{0,114,178}
+\definecolor{pdforange}{RGB}{213,94,0}
+\definecolor{taggreen}{RGB}{0,115,75}
+\definecolor{mutedgrey}{RGB}{90,90,90}
+
+\titleformat{\section}{\large\bfseries\color{linkblue}}{}{0em}{}[\vspace{-4pt}\rule{\linewidth}{0.5pt}]
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+
+\newcommand{\unittag}[1]{\mbox{\textcolor{taggreen}{\textsf{\scriptsize\bfseries [#1]}}}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{\texttt{doi:#1}}}
+\newcommand{\pdflink}[1]{\href{#1}{\textcolor{pdforange}{\textsf{\bfseries [PDF]}}}}
+\newcommand{\oalink}[2]{\href{#1}{\textcolor{pdforange}{\textsf{\bfseries [#2]}}}}
+
+\newlist{reflist}{itemize}{1}
+\setlist[reflist]{label={}, leftmargin=1.4em, itemindent=-1.4em, itemsep=6pt, topsep=4pt, before={\interlinepenalty=10000}}
+\clubpenalty=10000
+\widowpenalty=10000
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Course bibliography}\\[4pt]
+  {\large MATH 2740 -- Mathematics of Data Science}\\[3pt]
+  {\normalsize Department of Mathematics -- University of Manitoba}\\[2pt]
+  {\small Julien Arino (\href{mailto:julien.arino@umanitoba.ca}{\texttt{julien.arino@umanitoba.ca}})}
+\end{center}
+
+\vspace{4pt}
+\noindent{\small\color{mutedgrey}
+This document collects the foundational papers, textbooks, technical reports and \textsf{R} software packages referenced across Units~01 to 12.
+Each entry carries unit tags (\unittag{U01}--\unittag{U12}), a clickable DOI when assigned and a direct open-access \textcolor{pdforange}{\textsf{\bfseries [PDF]}} or official repository link whenever freely available.
+A companion BibTeX database is provided in \texttt{SLIDES/course-bibliography.bib}.}
+
+\section{General textbooks and matrix analysis}
+
+\begin{reflist}
+  \item Golub, G. H. and Van Loan, C. F. (2013).
+  \emph{Matrix Computations} (4th edition).
+  Johns Hopkins University Press, Baltimore, MD (ISBN 978-1-4214-0794-4).
+  \unittag{U02, U03, U04}\\*
+  \doilink{10.1137/1.9781421407944}
+
+  \item Hastie, T., Tibshirani, R. and Friedman, J. (2009).
+  \emph{The Elements of Statistical Learning: Data Mining, Inference, and Prediction} (2nd edition).
+  Springer Series in Statistics, Springer, New York (ISBN 978-0-387-84857-0).
+  \unittag{U03, U05, U06, U10, U11}\\*
+  \doilink{10.1007/978-0-387-84858-7} \quad \pdflink{https://hastie.su.domains/ElemStatLearn/printings/ESLII_print12.pdf} \quad \oalink{https://hastie.su.domains/ElemStatLearn/}{Book website}
+
+  \item Horn, R. A. and Johnson, C. R. (2013).
+  \emph{Matrix Analysis} (2nd edition).
+  Cambridge University Press, Cambridge (ISBN 978-0-521-83940-2).
+  \unittag{U02, U04, U07, U08, U10}\\*
+  \doilink{10.1017/CBO9781139020411}
+
+  \item Meyer, C. D. (2023).
+  \emph{Matrix Analysis and Applied Linear Algebra} (2nd edition; 1st edition 2000).
+  SIAM, Philadelphia, PA (ISBN 978-1-61197-743-1).
+  \unittag{U02, U03, U04, U08, U09}\\*
+  \doilink{10.1137/1.9781611977448}
+
+  \item Strang, G. (2019).
+  \emph{Linear Algebra and Learning from Data}.
+  Wellesley-Cambridge Press, Wellesley, MA (ISBN 978-0-692-19638-0).
+  \unittag{U02, U03, U04, U11}\\*
+  \oalink{https://math.mit.edu/learningfromdata}{MIT book page}
+\end{reflist}
+
+\section{Least squares, QR factorisation, SVD and low-rank approximation}
+
+\begin{reflist}
+  \item Eckart, C. and Young, G. (1936).
+  The approximation of one matrix by another of lower rank.
+  \emph{Psychometrika} \textbf{1}(3):211--218.
+  \unittag{U04, U11, U12}\\*
+  \doilink{10.1007/BF02288367}
+
+  \item Householder, A. S. (1958).
+  Unitary triangularization of a nonsymmetric matrix.
+  \emph{Journal of the ACM} \textbf{5}(4):339--342.
+  \unittag{U04}\\*
+  \doilink{10.1145/320941.320947}
+
+  \item Lawson, C. L. and Hanson, R. J. (1995).
+  \emph{Solving Least Squares Problems}.
+  Classics in Applied Mathematics 15, SIAM, Philadelphia, PA (originally published Prentice-Hall, 1974).
+  \unittag{U03, U04, U12}\\*
+  \doilink{10.1137/1.9781611971217}
+
+  \item Mirsky, L. (1960).
+  Symmetric gauge functions and unitarily invariant norms.
+  \emph{Quarterly Journal of Mathematics} \textbf{11}(1):50--59.
+  \unittag{U04, U11, U12}\\*
+  \doilink{10.1093/qmath/11.1.50}
+
+  \item Penrose, R. (1955).
+  A generalized inverse for matrices.
+  \emph{Mathematical Proceedings of the Cambridge Philosophical Society} \textbf{51}(3):406--413.
+  \unittag{U03, U04}\\*
+  \doilink{10.1017/S0305004100030401}
+
+  \item Stewart, G. W. (1993).
+  On the early history of the singular value decomposition.
+  \emph{SIAM Review} \textbf{35}(4):551--566.
+  \unittag{U04}\\*
+  \doilink{10.1137/1035134}
+\end{reflist}
+
+\section{Principal component analysis, distance geometry and multidimensional scaling}
+
+\begin{reflist}
+  \item Gower, J. C. (1966).
+  Some distance properties of latent root and vector methods used in multivariate analysis.
+  \emph{Biometrika} \textbf{53}(3--4):325--338.
+  \unittag{U07}\\*
+  \doilink{10.1093/biomet/53.3-4.325}
+
+  \item Hotelling, H. (1933).
+  Analysis of a complex of statistical variables into principal components.
+  \emph{Journal of Educational Psychology} \textbf{24}(6):417--441 (Part II: \textbf{24}(7):498--520).
+  \unittag{U05}\\*
+  \doilink{10.1037/h0071325}
+
+  \item Jolliffe, I. T. (2002).
+  \emph{Principal Component Analysis} (2nd edition).
+  Springer Series in Statistics, Springer, New York.
+  \unittag{U05}\\*
+  \doilink{10.1007/b98835}
+
+  \item Pearson, K. (1901).
+  On lines and planes of closest fit to systems of points in space.
+  \emph{Philosophical Magazine} Series 6, \textbf{2}(11):559--572.
+  \unittag{U05}\\*
+  \doilink{10.1080/14786440109462720}
+
+  \item Schoenberg, I. J. (1935).
+  Remarks to Maurice Fr\'echet's article ``Sur la d\'efinition axiomatique d'une classe d'espaces distanci\'es vectoriellement applicable sur l'espace de Hilbert''.
+  \emph{Annals of Mathematics} \textbf{36}(3):724--732.
+  \unittag{U07}\\*
+  \doilink{10.2307/1968654}
+
+  \item Torgerson, W. S. (1952).
+  Multidimensional scaling: I. Theory and method.
+  \emph{Psychometrika} \textbf{17}(4):401--419.
+  \unittag{U07}\\*
+  \doilink{10.1007/BF02288916}
+
+  \item Young, G. and Householder, A. S. (1938).
+  Discussion of a set of points in terms of their mutual distances.
+  \emph{Psychometrika} \textbf{3}(1):19--22.
+  \unittag{U07}\\*
+  \doilink{10.1007/BF02287916}
+\end{reflist}
+
+\section{Linear classification and support vector machines}
+
+\begin{reflist}
+  \item Boser, B. E., Guyon, I. M. and Vapnik, V. N. (1992).
+  A training algorithm for optimal margin classifiers.
+  \emph{Proceedings of the 5th Annual ACM Workshop on Computational Learning Theory (COLT 1992)}, pp. 144--152.
+  \unittag{U06}\\*
+  \doilink{10.1145/130385.130401}
+
+  \item Chang, C.-C. and Lin, C.-J. (2011).
+  LIBSVM: a library for support vector machines.
+  \emph{ACM Transactions on Intelligent Systems and Technology} \textbf{2}(3):27:1--27:27.
+  \unittag{U06}\\*
+  \doilink{10.1145/1961189.1961199} \quad \pdflink{https://www.csie.ntu.edu.tw/~cjlin/papers/libsvm.pdf}
+
+  \item Cortes, C. and Vapnik, V. (1995).
+  Support-vector networks.
+  \emph{Machine Learning} \textbf{20}(3):273--297.
+  \unittag{U06}\\*
+  \doilink{10.1007/BF00994018}
+\end{reflist}
+
+\section{Nonnegative matrices, Markov chains, centrality and PageRank}
+
+\begin{reflist}
+  \item Berman, A. and Plemmons, R. J. (1994).
+  \emph{Nonnegative Matrices in the Mathematical Sciences}.
+  Classics in Applied Mathematics 9, SIAM, Philadelphia, PA.
+  \unittag{U08, U09}\\*
+  \doilink{10.1137/1.9781611971262}
+
+  \item Brin, S. and Page, L. (1998).
+  The anatomy of a large-scale hypertextual Web search engine.
+  \emph{Computer Networks and ISDN Systems} \textbf{30}(1--7):107--117.
+  \unittag{U09}\\*
+  \doilink{10.1016/S0169-7552(98)00110-X} \quad \pdflink{https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf}
+
+  \item Frobenius, G. (1912).
+  \"Uber Matrizen aus nicht negativen Elementen.
+  \emph{Sitzungsberichte der K\"oniglich Preussischen Akademie der Wissenschaften}, pp. 456--477.
+  \unittag{U08}\\*
+  \pdflink{https://upload.wikimedia.org/wikipedia/commons/4/44/Ueber_Matrizen_aus_nicht_negativen_Elementen.pdf} \textsf{\footnotesize (public-domain scan)}
+
+  \item Katz, L. (1953).
+  A new status index derived from sociometric analysis.
+  \emph{Psychometrika} \textbf{18}(1):39--43.
+  \unittag{U09}\\*
+  \doilink{10.1007/BF02289026}
+
+  \item Kemeny, J. G. and Snell, J. L. (1976).
+  \emph{Finite Markov Chains}.
+  Undergraduate Texts in Mathematics, Springer-Verlag, New York (ISBN 978-0-387-90192-3).
+  \unittag{U08, U09}
+
+  \item Langville, A. N. and Meyer, C. D. (2006).
+  \emph{Google's PageRank and Beyond: The Science of Search Engine Rankings}.
+  Princeton University Press, Princeton, NJ.
+  \unittag{U09}\\*
+  \doilink{10.1515/9781400830329}
+
+  \item Page, L., Brin, S., Motwani, R. and Winograd, T. (1999).
+  \emph{The PageRank citation ranking: bringing order to the Web}.
+  Technical Report 1999-66, Stanford InfoLab, Stanford University.
+  \unittag{U09}\\*
+  \oalink{http://ilpubs.stanford.edu:8090/422/}{Stanford InfoLab record}
+
+  \item Perron, O. (1907).
+  Zur Theorie der Matrices.
+  \emph{Mathematische Annalen} \textbf{64}(2):248--263.
+  \unittag{U08, U09}\\*
+  \doilink{10.1007/BF01449896} \quad \oalink{https://eudml.org/doc/158317}{Open access (EuDML)}
+
+  \item Seneta, E. (2006).
+  \emph{Non-negative Matrices and Markov Chains} (revised printing of 2nd edition).
+  Springer Series in Statistics, Springer, New York.
+  \unittag{U08, U09}\\*
+  \doilink{10.1007/0-387-32792-4}
+
+  \item Wielandt, H. (1950).
+  Unzerlegbare, nicht negative Matrizen.
+  \emph{Mathematische Zeitschrift} \textbf{52}(1):642--648.
+  \unittag{U08}\\*
+  \oalink{https://eudml.org/doc/169144}{Open access (EuDML)}
+\end{reflist}
+
+\section{Graph Laplacians and spectral clustering}
+
+\begin{reflist}
+  \item Chung, F. R. K. (1997).
+  \emph{Spectral Graph Theory}.
+  CBMS Regional Conference Series in Mathematics 92, American Mathematical Society, Providence, RI.
+  \unittag{U10}\\*
+  \doilink{10.1090/cbms/092} \quad \oalink{https://fanchung.ucsd.edu/research/revised.html}{Author page (chapters)}
+
+  \item Fiedler, M. (1973).
+  Algebraic connectivity of graphs.
+  \emph{Czechoslovak Mathematical Journal} \textbf{23}(2):298--305.
+  \unittag{U10}\\*
+  \pdflink{https://dml.cz/bitstream/handle/10338.dmlcz/101168/CzechMathJ_23-1973-2_11.pdf} \quad \oalink{https://eudml.org/doc/12723}{Open access (EuDML)}
+
+  \item Hagen, L. and Kahng, A. B. (1992).
+  New spectral methods for ratio cut partitioning and clustering.
+  \emph{IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems} \textbf{11}(9):1074--1085.
+  \unittag{U10}\\*
+  \doilink{10.1109/43.159993}
+
+  \item Lloyd, S. P. (1982).
+  Least squares quantization in PCM.
+  \emph{IEEE Transactions on Information Theory} \textbf{28}(2):129--137.
+  \unittag{U10}\\*
+  \doilink{10.1109/TIT.1982.1056489} \quad \pdflink{https://hal.science/hal-04614938v1/document}
+
+  \item Ng, A. Y., Jordan, M. I. and Weiss, Y. (2001).
+  On spectral clustering: analysis and an algorithm.
+  \emph{Advances in Neural Information Processing Systems} \textbf{14} (NeurIPS 2001), pp. 849--856.
+  \unittag{U10}\\*
+  \pdflink{https://papers.neurips.cc/paper/2092-on-spectral-clustering-analysis-and-an-algorithm.pdf}
+
+  \item Shi, J. and Malik, J. (2000).
+  Normalized cuts and image segmentation.
+  \emph{IEEE Transactions on Pattern Analysis and Machine Intelligence} \textbf{22}(8):888--905.
+  \unittag{U10}\\*
+  \doilink{10.1109/34.868688} \quad \pdflink{https://people.eecs.berkeley.edu/~malik/papers/SM-ncut.pdf}
+
+  \item von Luxburg, U. (2007).
+  A tutorial on spectral clustering.
+  \emph{Statistics and Computing} \textbf{17}(4):395--416, arXiv:0711.0189.
+  \unittag{U10}\\*
+  \doilink{10.1007/s11222-007-9033-z} \quad \pdflink{https://arxiv.org/pdf/0711.0189}
+
+  \item Zachary, W. W. (1977).
+  An information flow model for conflict and fission in small groups.
+  \emph{Journal of Anthropological Research} \textbf{33}(4):452--473.
+  \unittag{U10}\\*
+  \doilink{10.1086/jar.33.4.3629752}
+\end{reflist}
+
+\section{Neural networks, perceptrons and linear autoencoders}
+
+\begin{reflist}
+  \item Baldi, P. and Hornik, K. (1989).
+  Neural networks and principal component analysis: learning from examples without local minima.
+  \emph{Neural Networks} \textbf{2}(1):53--58.
+  \unittag{U11}\\*
+  \doilink{10.1016/0893-6080(89)90014-2}
+
+  \item McCulloch, W. S. and Pitts, W. (1943).
+  A logical calculus of the ideas immanent in nervous activity.
+  \emph{Bulletin of Mathematical Biophysics} \textbf{5}(4):115--133.
+  \unittag{U11}\\*
+  \doilink{10.1007/BF02459570}
+
+  \item Minsky, M. and Papert, S. (1969).
+  \emph{Perceptrons: an introduction to computational geometry}.
+  MIT Press, Cambridge, MA (expanded edition 1988; ISBN 978-0-262-13043-1).
+  \unittag{U11}\\*
+  \doilink{10.7551/mitpress/11301.001.0001}
+
+  \item Novikoff, A. B. J. (1962).
+  On convergence proofs on perceptrons.
+  \emph{Proceedings of the Symposium on the Mathematical Theory of Automata}, Vol. XII, Polytechnic Institute of Brooklyn, New York, pp. 615--622.
+  \unittag{U11}
+
+  \item Rosenblatt, F. (1957).
+  \emph{The Perceptron: a perceiving and recognizing automaton (Project Para)}.
+  Technical Report 85-460-1, Cornell Aeronautical Laboratory, Buffalo, NY.
+  (Journal version: \emph{Psychological Review} \textbf{65}(6):386--408, 1958.)
+  \unittag{U11}\\*
+  \doilink{10.1037/h0042519} \textsf{\footnotesize (1958 journal article)}
+
+  \item Widrow, B. and Hoff, M. E. (1960).
+  Adaptive switching circuits.
+  \emph{1960 IRE WESCON Convention Record}, Part 4, pp. 96--104.
+  \unittag{U11}\\*
+  \pdflink{https://isl.stanford.edu/~widrow/papers/c1960adaptiveswitching.pdf}
+\end{reflist}
+
+\section{Vector space models, text retrieval and nonnegative matrix factorisation}
+
+\begin{reflist}
+  \item Berry, M. W., Browne, M., Langville, A. N., Pauca, V. P. and Plemmons, R. J. (2007).
+  Algorithms and applications for approximate nonnegative matrix factorization.
+  \emph{Computational Statistics \& Data Analysis} \textbf{52}(1):155--173.
+  \unittag{U12}\\*
+  \doilink{10.1016/j.csda.2006.11.006}
+
+  \item Deerwester, S., Dumais, S. T., Furnas, G. W., Landauer, T. K. and Harshman, R. (1990).
+  Indexing by latent semantic analysis.
+  \emph{Journal of the American Society for Information Science} \textbf{41}(6):391--407.
+  \unittag{U12}\\*
+  \href{https://doi.org/10.1002/(SICI)1097-4571(199009)41:6\%3C391::AID-ASI1\%3E3.0.CO;2-9}{\texttt{doi:10.1002/(SICI)1097-4571(199009)41:6<391::AID-ASI1>3.0.CO;2-9}}
+
+  \item Lee, D. D. and Seung, H. S. (1999).
+  Learning the parts of objects by non-negative matrix factorization.
+  \emph{Nature} \textbf{401}(6755):788--791.
+  \unittag{U12}\\*
+  \doilink{10.1038/44565}
+
+  \item Lee, D. D. and Seung, H. S. (2000).
+  Algorithms for non-negative matrix factorization.
+  \emph{Advances in Neural Information Processing Systems} \textbf{13} (NeurIPS 2000), pp. 556--562.
+  \unittag{U12}\\*
+  \pdflink{https://proceedings.neurips.cc/paper/1861-algorithms-for-non-negative-matrix-factorization.pdf}
+
+  \item Manning, C. D., Raghavan, P. and Sch\"utze, H. (2008).
+  \emph{Introduction to Information Retrieval}.
+  Cambridge University Press, Cambridge (ISBN 978-0-521-86571-5).
+  \unittag{U12}\\*
+  \doilink{10.1017/CBO9780511809071} \quad \pdflink{https://nlp.stanford.edu/IR-book/pdf/irbookonlinereading.pdf} \quad \oalink{https://nlp.stanford.edu/IR-book/}{Online edition}
+
+  \item Paatero, P. and Tapper, U. (1994).
+  Positive matrix factorization: a non-negative factor model with optimal utilization of error estimates of data values.
+  \emph{Environmetrics} \textbf{5}(2):111--126.
+  \unittag{U12}\\*
+  \doilink{10.1002/env.3170050203}
+
+  \item Salton, G., Wong, A. and Yang, C. S. (1975).
+  A vector space model for automatic indexing.
+  \emph{Communications of the ACM} \textbf{18}(11):613--620.
+  \unittag{U12}\\*
+  \doilink{10.1145/361219.361220}
+
+  \item Sp\"arck Jones, K. (1972).
+  A statistical interpretation of term specificity and its application in retrieval.
+  \emph{Journal of Documentation} \textbf{28}(1):11--21.
+  \unittag{U12}\\*
+  \doilink{10.1108/eb026526}
+\end{reflist}
+
+\section{Software and \textsf{R} packages used in the course}
+
+\begin{reflist}
+  \item Bates, D., Maechler, M. and Jagan, M. (2025).
+  \emph{Matrix: Sparse and Dense Matrix Classes and Methods}.
+  \textsf{R} package.
+  \unittag{U09, U12}\\*
+  \doilink{10.32614/CRAN.package.Matrix} \quad \oalink{https://cran.r-project.org/package=Matrix}{CRAN}
+
+  \item Cs\'ardi, G. and Nepusz, T. (2006).
+  The igraph software package for complex network research.
+  \emph{InterJournal, Complex Systems} \textbf{1695}:1--9.
+  \unittag{U09, U10}\\*
+  \doilink{10.32614/CRAN.package.igraph} \quad \oalink{https://r.igraph.org/}{Package website}
+
+  \item L\^e, S., Josse, J. and Husson, F. (2008).
+  FactoMineR: an R package for multivariate analysis.
+  \emph{Journal of Statistical Software} \textbf{25}(1):1--18.
+  \unittag{U05}\\*
+  \doilink{10.18637/jss.v025.i01} \quad \oalink{https://www.jstatsoft.org/v25/i01/}{Open access (JSS)}
+
+  \item Meyer, D., Dimitriadou, E., Hornik, K., Weingessel, A. and Leisch, F. (2025).
+  \emph{e1071: Misc Functions of the Department of Statistics, Probability Theory Group (Formerly: E1071), TU Wien}.
+  \textsf{R} package (interface to LIBSVM).
+  \unittag{U06}\\*
+  \doilink{10.32614/CRAN.package.e1071} \quad \oalink{https://cran.r-project.org/package=e1071}{CRAN}
+
+  \item R Core Team (2026).
+  \emph{R: A Language and Environment for Statistical Computing}.
+  R Foundation for Statistical Computing, Vienna, Austria.
+  \unittag{U01--U12}\\*
+  \oalink{https://www.R-project.org/}{Official website}
+
+  \item Scrucca, L. (2013).
+  GA: a package for genetic algorithms in R.
+  \emph{Journal of Statistical Software} \textbf{53}(4):1--37.
+  \unittag{U03}\\*
+  \doilink{10.18637/jss.v053.i04} \quad \oalink{https://www.jstatsoft.org/v53/i04/}{Open access (JSS)}
+
+  \item Spedicato, G. A. (2017).
+  Discrete time Markov chains with R.
+  \emph{The R Journal} \textbf{9}(2):84--104.
+  \unittag{U09}\\*
+  \doilink{10.32614/RJ-2017-036} \quad \pdflink{https://journal.r-project.org/articles/RJ-2017-036/RJ-2017-036.pdf}
+\end{reflist}
+
+\end{document}

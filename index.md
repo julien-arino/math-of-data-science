@@ -38,6 +38,8 @@ Feel free to use the material in these slides or in the folders. If you find thi
 
 The file with [all the slides](https://julien-arino.github.io/math-of-data-science/SLIDES/all-slides.pdf)
 
+The [course bibliography](https://julien-arino.github.io/math-of-data-science/SLIDES/course-bibliography.pdf) (with clickable DOIs and open-access PDF links; companion [BibTeX file](https://github.com/julien-arino/math-of-data-science/blob/main/SLIDES/course-bibliography.bib))
+
 ### Lecture notes
 
 Lecture notes are posted on UM Learn.
