@@ -518,17 +518,17 @@ Each product $a_{i, r_1} a_{r_1, r_2} \cdots a_{r_{k-1}, j}$ is the product of t
 \end{frame}
 
 \begin{frame}{Matrix powers and walks in the digraph}
-\begin{importantcorollary}[Matrix powers count walks]
-\label{cor:matrix-powers-walks}
+\begin{importanttheorem}[Matrix powers count walks]
+\label{th:matrix-powers-walks}
 Let $A = [a_{ij}] \in \M_n(\IR_+)$ and denote the $(i, j)$ entry of $A^k$ by $a_{ij}^{(k)}$ for $k \in \IN_+$
 \begin{enumerate}
 \item $a_{ij}^{(k)} > 0$ if and only if there is at least one directed walk of length $k$ from $i$ to $j$ in $\G(A)$
 \item If $A \in \{0, 1\}^{n \times n}$ is a binary adjacency matrix, then $a_{ij}^{(k)}$ equals the exact number of directed walks of length $k$ from vertex $i$ to vertex $j$ in $\G(A)$
 \end{enumerate}
-\end{importantcorollary}
+\end{importanttheorem}
 \end{frame}
 
-\begin{frame}{Proof of Theorem~\ref{th:matrix-powers-formula} and Corollary~\ref{cor:matrix-powers-walks}}
+\begin{frame}{Proof of Theorems~\ref{th:matrix-powers-formula} and~\ref{th:matrix-powers-walks}}
 We prove the formula by mathematical induction on the walk length $k \ge 1$
 \vfill
 \textbf{Base case ($k = 1$)}: $A^1 = A$, and $a_{ij}^{(1)} = a_{ij}$ is the weight of the single arc $(i, j)$ (a walk of length $1$ from $i$ to $j$), which equals $1$ if $(i, j)$ is an arc in the binary case and $0$ otherwise
@@ -754,7 +754,7 @@ Items~2 and~3 provide a purely algebraic test for irreducibility without searchi
 \textbf{(1) $\iff$ (2)}:
 \begin{itemize}
 \item By Theorem~\ref{th:irreducible-strongly-connected}, $A$ is irreducible $\iff$ $\G(A)$ is strongly connected
-\item By Corollary~\ref{cor:matrix-powers-walks}, $(A^k)_{ij} > 0 \iff$ there is a directed walk of length $k$ from $i$ to $j$
+\item By Theorem~\ref{th:matrix-powers-walks}, $(A^k)_{ij} > 0 \iff$ there is a directed walk of length $k$ from $i$ to $j$
 \item Any shortest walk between two distinct vertices $i \neq j$ is a simple path visiting at most $n$ vertices, so its length is $k \in \{1, \ldots, n-1\}$
 \item With $(\II_n)_{ii} = 1 > 0$ covering $i = j$, $\G(A)$ is strongly connected $\iff$ for every pair $(i, j)$ there is some $k \in \{0, 1, \ldots, n-1\}$ with $(A^k)_{ij} > 0$ $\iff$ $\sum_{k=0}^{n-1} A^k > 0$
 \end{itemize}

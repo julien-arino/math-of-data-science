@@ -13,10 +13,10 @@
 
 \definecolor{fgcolor}{rgb}{0.345, 0.345, 0.345}
 \newcommand{\hlnum}[1]{\textcolor[rgb]{0.686,0.059,0.569}{#1}}%
-\newcommand{\hlsng}[1]{\textcolor[rgb]{0.192,0.494,0.8}{#1}}%
+\newcommand{\hlstr}[1]{\textcolor[rgb]{0.192,0.494,0.8}{#1}}%
 \newcommand{\hlcom}[1]{\textcolor[rgb]{0.678,0.584,0.686}{\textit{#1}}}%
 \newcommand{\hlopt}[1]{\textcolor[rgb]{0,0,0}{#1}}%
-\newcommand{\hldef}[1]{\textcolor[rgb]{0.345,0.345,0.345}{#1}}%
+\newcommand{\hlstd}[1]{\textcolor[rgb]{0.345,0.345,0.345}{#1}}%
 \newcommand{\hlkwa}[1]{\textcolor[rgb]{0.161,0.373,0.58}{\textbf{#1}}}%
 \newcommand{\hlkwb}[1]{\textcolor[rgb]{0.69,0.353,0.396}{#1}}%
 \newcommand{\hlkwc}[1]{\textcolor[rgb]{0.333,0.667,0.333}{#1}}%
@@ -419,25 +419,25 @@ $d^- = (1, 1, 2, 2)^T$
 \begin{knitrout}
 \definecolor{shadecolor}{rgb}{0.969, 0.969, 0.969}\color{fgcolor}\begin{kframe}
 \begin{alltt}
-\hldef{M} \hlkwb{<-} \hlkwd{matrix}\hldef{(}\hlkwd{c}\hldef{(}\hlnum{0}\hldef{,} \hlnum{1}\hldef{,} \hlnum{0}\hldef{,} \hlnum{0}\hldef{,}
-              \hlnum{0}\hldef{,} \hlnum{0}\hldef{,} \hlnum{1}\hldef{,} \hlnum{1}\hldef{,}
-              \hlnum{1}\hldef{,} \hlnum{0}\hldef{,} \hlnum{0}\hldef{,} \hlnum{0}\hldef{,}
-              \hlnum{0}\hldef{,} \hlnum{0}\hldef{,} \hlnum{1}\hldef{,} \hlnum{1}\hldef{),} \hlkwc{nrow} \hldef{=} \hlnum{4}\hldef{,} \hlkwc{byrow} \hldef{=} \hlnum{TRUE}\hldef{)}
-\hldef{G} \hlkwb{<-} \hlkwd{graph_from_adjacency_matrix}\hldef{(M,} \hlkwc{mode} \hldef{=} \hlsng{"directed"}\hldef{)}
-\hlkwd{degree}\hldef{(G,} \hlkwc{mode} \hldef{=} \hlsng{"out"}\hldef{)}
+\hlstd{M} \hlkwb{<-} \hlkwd{matrix}\hlstd{(}\hlkwd{c}\hlstd{(}\hlnum{0}\hlstd{,} \hlnum{1}\hlstd{,} \hlnum{0}\hlstd{,} \hlnum{0}\hlstd{,}
+              \hlnum{0}\hlstd{,} \hlnum{0}\hlstd{,} \hlnum{1}\hlstd{,} \hlnum{1}\hlstd{,}
+              \hlnum{1}\hlstd{,} \hlnum{0}\hlstd{,} \hlnum{0}\hlstd{,} \hlnum{0}\hlstd{,}
+              \hlnum{0}\hlstd{,} \hlnum{0}\hlstd{,} \hlnum{1}\hlstd{,} \hlnum{1}\hlstd{),} \hlkwc{nrow} \hlstd{=} \hlnum{4}\hlstd{,} \hlkwc{byrow} \hlstd{=} \hlnum{TRUE}\hlstd{)}
+\hlstd{G} \hlkwb{<-} \hlkwd{graph_from_adjacency_matrix}\hlstd{(M,} \hlkwc{mode} \hlstd{=} \hlstr{"directed"}\hlstd{)}
+\hlkwd{degree}\hlstd{(G,} \hlkwc{mode} \hlstd{=} \hlstr{"out"}\hlstd{)}
 \end{alltt}
 \begin{verbatim}
 ## [1] 1 2 1 2
 \end{verbatim}
 \begin{alltt}
-\hlkwd{degree}\hldef{(G,} \hlkwc{mode} \hldef{=} \hlsng{"in"}\hldef{)}
+\hlkwd{degree}\hlstd{(G,} \hlkwc{mode} \hlstd{=} \hlstr{"in"}\hlstd{)}
 \end{alltt}
 \begin{verbatim}
 ## [1] 1 1 2 2
 \end{verbatim}
 \begin{alltt}
-\hlkwd{plot}\hldef{(G,} \hlkwc{edge.arrow.size} \hldef{=} \hlnum{0.7}\hldef{,} \hlkwc{vertex.color} \hldef{=} \hlsng{"lightblue"}\hldef{,}
-     \hlkwc{vertex.size} \hldef{=} \hlnum{30}\hldef{,} \hlkwc{main} \hldef{=} \hlsng{"Digraph G(M) from adjacency matrix M"}\hldef{)}
+\hlkwd{plot}\hlstd{(G,} \hlkwc{edge.arrow.size} \hlstd{=} \hlnum{0.7}\hlstd{,} \hlkwc{vertex.color} \hlstd{=} \hlstr{"lightblue"}\hlstd{,}
+     \hlkwc{vertex.size} \hlstd{=} \hlnum{30}\hlstd{,} \hlkwc{main} \hlstd{=} \hlstr{"Digraph G(M) from adjacency matrix M"}\hlstd{)}
 \end{alltt}
 \end{kframe}
 \end{knitrout}
@@ -571,17 +571,17 @@ Each product $a_{i, r_1} a_{r_1, r_2} \cdots a_{r_{k-1}, j}$ is the product of t
 \end{frame}
 
 \begin{frame}{Matrix powers and walks in the digraph}
-\begin{importantcorollary}[Matrix powers count walks]
-\label{cor:matrix-powers-walks}
+\begin{importanttheorem}[Matrix powers count walks]
+\label{th:matrix-powers-walks}
 Let $A = [a_{ij}] \in \M_n(\IR_+)$ and denote the $(i, j)$ entry of $A^k$ by $a_{ij}^{(k)}$ for $k \in \IN_+$
 \begin{enumerate}
 \item $a_{ij}^{(k)} > 0$ if and only if there is at least one directed walk of length $k$ from $i$ to $j$ in $\G(A)$
 \item If $A \in \{0, 1\}^{n \times n}$ is a binary adjacency matrix, then $a_{ij}^{(k)}$ equals the exact number of directed walks of length $k$ from vertex $i$ to vertex $j$ in $\G(A)$
 \end{enumerate}
-\end{importantcorollary}
+\end{importanttheorem}
 \end{frame}
 
-\begin{frame}{Proof of Theorem~\ref{th:matrix-powers-formula} and Corollary~\ref{cor:matrix-powers-walks}}
+\begin{frame}{Proof of Theorems~\ref{th:matrix-powers-formula} and~\ref{th:matrix-powers-walks}}
 We prove the formula by mathematical induction on the walk length $k \ge 1$
 \vfill
 \textbf{Base case ($k = 1$)}: $A^1 = A$, and $a_{ij}^{(1)} = a_{ij}$ is the weight of the single arc $(i, j)$ (a walk of length $1$ from $i$ to $j$), which equals $1$ if $(i, j)$ is an arc in the binary case and $0$ otherwise
@@ -807,7 +807,7 @@ Items~2 and~3 provide a purely algebraic test for irreducibility without searchi
 \textbf{(1) $\iff$ (2)}:
 \begin{itemize}
 \item By Theorem~\ref{th:irreducible-strongly-connected}, $A$ is irreducible $\iff$ $\G(A)$ is strongly connected
-\item By Corollary~\ref{cor:matrix-powers-walks}, $(A^k)_{ij} > 0 \iff$ there is a directed walk of length $k$ from $i$ to $j$
+\item By Theorem~\ref{th:matrix-powers-walks}, $(A^k)_{ij} > 0 \iff$ there is a directed walk of length $k$ from $i$ to $j$
 \item Any shortest walk between two distinct vertices $i \neq j$ is a simple path visiting at most $n$ vertices, so its length is $k \in \{1, \ldots, n-1\}$
 \item With $(\II_n)_{ii} = 1 > 0$ covering $i = j$, $\G(A)$ is strongly connected $\iff$ for every pair $(i, j)$ there is some $k \in \{0, 1, \ldots, n-1\}$ with $(A^k)_{ij} > 0$ $\iff$ $\sum_{k=0}^{n-1} A^k > 0$
 \end{itemize}
@@ -962,17 +962,17 @@ P_\pi^T B P_\pi = \left(\begin{array}{cc|cc}
 \begin{knitrout}
 \definecolor{shadecolor}{rgb}{0.969, 0.969, 0.969}\color{fgcolor}\begin{kframe}
 \begin{alltt}
-\hldef{A} \hlkwb{<-} \hlkwd{matrix}\hldef{(}\hlkwd{c}\hldef{(}\hlnum{0}\hldef{,} \hlnum{2}\hldef{,} \hlnum{0}\hldef{,} \hlnum{0}\hldef{,}  \hlnum{0}\hldef{,} \hlnum{0}\hldef{,} \hlnum{1}\hldef{,} \hlnum{3}\hldef{,}
-              \hlnum{0}\hldef{,} \hlnum{0}\hldef{,} \hlnum{0}\hldef{,} \hlnum{1}\hldef{,}  \hlnum{4}\hldef{,} \hlnum{0}\hldef{,} \hlnum{0}\hldef{,} \hlnum{0}\hldef{),} \hlkwc{nrow} \hldef{=} \hlnum{4}\hldef{,} \hlkwc{byrow} \hldef{=} \hlnum{TRUE}\hldef{)}
-\hlkwd{is_connected}\hldef{(}\hlkwd{graph_from_adjacency_matrix}\hldef{(A} \hlopt{>} \hlnum{0}\hldef{),} \hlkwc{mode} \hldef{=} \hlsng{"strong"}\hldef{)}
+\hlstd{A} \hlkwb{<-} \hlkwd{matrix}\hlstd{(}\hlkwd{c}\hlstd{(}\hlnum{0}\hlstd{,} \hlnum{2}\hlstd{,} \hlnum{0}\hlstd{,} \hlnum{0}\hlstd{,}  \hlnum{0}\hlstd{,} \hlnum{0}\hlstd{,} \hlnum{1}\hlstd{,} \hlnum{3}\hlstd{,}
+              \hlnum{0}\hlstd{,} \hlnum{0}\hlstd{,} \hlnum{0}\hlstd{,} \hlnum{1}\hlstd{,}  \hlnum{4}\hlstd{,} \hlnum{0}\hlstd{,} \hlnum{0}\hlstd{,} \hlnum{0}\hlstd{),} \hlkwc{nrow} \hlstd{=} \hlnum{4}\hlstd{,} \hlkwc{byrow} \hlstd{=} \hlnum{TRUE}\hlstd{)}
+\hlkwd{is_connected}\hlstd{(}\hlkwd{graph_from_adjacency_matrix}\hlstd{(A} \hlopt{>} \hlnum{0}\hlstd{),} \hlkwc{mode} \hlstd{=} \hlstr{"strong"}\hlstd{)}
 \end{alltt}
 \begin{verbatim}
 ## [1] TRUE
 \end{verbatim}
 \begin{alltt}
 \hlcom{# Compute (I_4 + A)^3}
-\hldef{I4_plus_A} \hlkwb{<-} \hlkwd{diag}\hldef{(}\hlnum{4}\hldef{)} \hlopt{+} \hldef{A}
-\hldef{I4_plus_A} \hlopt{%*%} \hldef{I4_plus_A} \hlopt{%*%} \hldef{I4_plus_A}
+\hlstd{I4_plus_A} \hlkwb{<-} \hlkwd{diag}\hlstd{(}\hlnum{4}\hlstd{)} \hlopt{+} \hlstd{A}
+\hlstd{I4_plus_A} \hlopt{%*%} \hlstd{I4_plus_A} \hlopt{%*%} \hlstd{I4_plus_A}
 \end{alltt}
 \begin{verbatim}
 ##      [,1] [,2] [,3] [,4]
@@ -2237,15 +2237,15 @@ Let us compute the dominant left eigenvector $\bv$ of $P$ (right eigenvector of 
 \begin{knitrout}
 \definecolor{shadecolor}{rgb}{0.969, 0.969, 0.969}\color{fgcolor}\begin{kframe}
 \begin{alltt}
-\hldef{P_reg} \hlkwb{<-} \hlkwd{matrix}\hldef{(}\hlkwd{c}\hldef{(}\hlnum{0.5}\hldef{,}  \hlnum{0}\hldef{,}    \hlnum{0.5}\hldef{,}
-                  \hlnum{0}\hldef{,}    \hlnum{0.5}\hldef{,}  \hlnum{0.5}\hldef{,}
-                  \hlnum{0.25}\hldef{,} \hlnum{0.25}\hldef{,} \hlnum{0.5}\hldef{),}
-                \hlkwc{nrow} \hldef{=} \hlnum{3}\hldef{,} \hlkwc{byrow} \hldef{=} \hlnum{TRUE}\hldef{)}
+\hlstd{P_reg} \hlkwb{<-} \hlkwd{matrix}\hlstd{(}\hlkwd{c}\hlstd{(}\hlnum{0.5}\hlstd{,}  \hlnum{0}\hlstd{,}    \hlnum{0.5}\hlstd{,}
+                  \hlnum{0}\hlstd{,}    \hlnum{0.5}\hlstd{,}  \hlnum{0.5}\hlstd{,}
+                  \hlnum{0.25}\hlstd{,} \hlnum{0.25}\hlstd{,} \hlnum{0.5}\hlstd{),}
+                \hlkwc{nrow} \hlstd{=} \hlnum{3}\hlstd{,} \hlkwc{byrow} \hlstd{=} \hlnum{TRUE}\hlstd{)}
 \hlcom{# Right eigenvector of t(P_reg) for lambda = 1}
-\hldef{ev} \hlkwb{<-} \hlkwd{eigen}\hldef{(}\hlkwd{t}\hldef{(P_reg))}
-\hldef{v_stat} \hlkwb{<-} \hlkwd{Re}\hldef{(ev}\hlopt{$}\hldef{vectors[,} \hlnum{1}\hldef{])}
-\hldef{v_stat} \hlkwb{<-} \hldef{v_stat} \hlopt{/} \hlkwd{sum}\hldef{(v_stat)}
-\hldef{v_stat}
+\hlstd{ev} \hlkwb{<-} \hlkwd{eigen}\hlstd{(}\hlkwd{t}\hlstd{(P_reg))}
+\hlstd{v_stat} \hlkwb{<-} \hlkwd{Re}\hlstd{(ev}\hlopt{$}\hlstd{vectors[,} \hlnum{1}\hlstd{])}
+\hlstd{v_stat} \hlkwb{<-} \hlstd{v_stat} \hlopt{/} \hlkwd{sum}\hlstd{(v_stat)}
+\hlstd{v_stat}
 \end{alltt}
 \begin{verbatim}
 ## [1] 0.25 0.25 0.50
@@ -2260,8 +2260,8 @@ By Theorem~\ref{th:regular-mc-limit}, $P^t$ converges to $W = \11 \bv^T$ as $t \
 \definecolor{shadecolor}{rgb}{0.969, 0.969, 0.969}\color{fgcolor}\begin{kframe}
 \begin{alltt}
 \hlcom{# Compute P^20 by repeated multiplication}
-\hldef{P_20} \hlkwb{<-} \hlkwd{Reduce}\hldef{(`%*%`,} \hlkwd{replicate}\hldef{(}\hlnum{20}\hldef{, P_reg,} \hlkwc{simplify} \hldef{=} \hlnum{FALSE}\hldef{))}
-\hlkwd{round}\hldef{(P_20,} \hlnum{6}\hldef{)}
+\hlstd{P_20} \hlkwb{<-} \hlkwd{Reduce}\hlstd{(`%*%`,} \hlkwd{replicate}\hlstd{(}\hlnum{20}\hlstd{, P_reg,} \hlkwc{simplify} \hlstd{=} \hlnum{FALSE}\hlstd{))}
+\hlkwd{round}\hlstd{(P_20,} \hlnum{6}\hlstd{)}
 \end{alltt}
 \begin{verbatim}
 ##      [,1] [,2] [,3]
@@ -2278,20 +2278,20 @@ Every row of $P^{20}$ equals the stationary distribution $\bv^T = (0.25, 0.25, 0
 \begin{knitrout}
 \definecolor{shadecolor}{rgb}{0.969, 0.969, 0.969}\color{fgcolor}\begin{kframe}
 \begin{alltt}
-\hldef{t_max} \hlkwb{<-} \hlnum{12}
-\hldef{p_hist} \hlkwb{<-} \hlkwd{matrix}\hldef{(}\hlnum{0}\hldef{,} \hlkwc{nrow} \hldef{=} \hlnum{3}\hldef{,} \hlkwc{ncol} \hldef{= t_max} \hlopt{+} \hlnum{1}\hldef{)}
-\hldef{p_hist[,} \hlnum{1}\hldef{]} \hlkwb{<-} \hlkwd{c}\hldef{(}\hlnum{1}\hldef{,} \hlnum{0}\hldef{,} \hlnum{0}\hldef{)} \hlcom{# Start in S_1 (100% orange)}
-\hlkwa{for} \hldef{(t} \hlkwa{in} \hlnum{1}\hlopt{:}\hldef{t_max) \{}
-  \hldef{p_hist[, t} \hlopt{+} \hlnum{1}\hldef{]} \hlkwb{<-} \hlkwd{as.vector}\hldef{(}\hlkwd{t}\hldef{(p_hist[, t])} \hlopt{%*%} \hldef{P_reg)}
-\hldef{\}}
-\hldef{cols} \hlkwb{<-} \hlkwd{c}\hldef{(}\hlsng{"darkorange"}\hldef{,} \hlsng{"black"}\hldef{,} \hlsng{"brown"}\hldef{)}
-\hlkwd{matplot}\hldef{(}\hlnum{0}\hlopt{:}\hldef{t_max,} \hlkwd{t}\hldef{(p_hist),} \hlkwc{type} \hldef{=} \hlsng{"b"}\hldef{,} \hlkwc{pch} \hldef{=} \hlnum{19}\hldef{,} \hlkwc{lty} \hldef{=} \hlnum{1}\hldef{,}
-        \hlkwc{lwd} \hldef{=} \hlnum{2}\hldef{,} \hlkwc{col} \hldef{= cols,} \hlkwc{ylim} \hldef{=} \hlkwd{c}\hldef{(}\hlnum{0}\hldef{,} \hlnum{1}\hldef{),} \hlkwc{xlab} \hldef{=} \hlsng{"Generation t"}\hldef{,}
-        \hlkwc{ylab} \hldef{=} \hlkwd{expression}\hldef{(}\hlsng{"Probability "} \hlopt{*} \hldef{p[i](t)),}
-        \hlkwc{main} \hldef{=} \hlsng{"Convergence to v = (0.25, 0.25, 0.5)"}\hldef{)}
-\hlkwd{legend}\hldef{(}\hlsng{"topright"}\hldef{,}
-       \hlkwc{legend} \hldef{=} \hlkwd{c}\hldef{(}\hlsng{"S1 (orange)"}\hldef{,} \hlsng{"S2 (black)"}\hldef{,} \hlsng{"S3 (tortie)"}\hldef{),}
-       \hlkwc{col} \hldef{= cols,} \hlkwc{lty} \hldef{=} \hlnum{1}\hldef{,} \hlkwc{pch} \hldef{=} \hlnum{19}\hldef{,} \hlkwc{lwd} \hldef{=} \hlnum{2}\hldef{)}
+\hlstd{t_max} \hlkwb{<-} \hlnum{12}
+\hlstd{p_hist} \hlkwb{<-} \hlkwd{matrix}\hlstd{(}\hlnum{0}\hlstd{,} \hlkwc{nrow} \hlstd{=} \hlnum{3}\hlstd{,} \hlkwc{ncol} \hlstd{= t_max} \hlopt{+} \hlnum{1}\hlstd{)}
+\hlstd{p_hist[,} \hlnum{1}\hlstd{]} \hlkwb{<-} \hlkwd{c}\hlstd{(}\hlnum{1}\hlstd{,} \hlnum{0}\hlstd{,} \hlnum{0}\hlstd{)} \hlcom{# Start in S_1 (100% orange)}
+\hlkwa{for} \hlstd{(t} \hlkwa{in} \hlnum{1}\hlopt{:}\hlstd{t_max) \{}
+  \hlstd{p_hist[, t} \hlopt{+} \hlnum{1}\hlstd{]} \hlkwb{<-} \hlkwd{as.vector}\hlstd{(}\hlkwd{t}\hlstd{(p_hist[, t])} \hlopt{%*%} \hlstd{P_reg)}
+\hlstd{\}}
+\hlstd{cols} \hlkwb{<-} \hlkwd{c}\hlstd{(}\hlstr{"darkorange"}\hlstd{,} \hlstr{"black"}\hlstd{,} \hlstr{"brown"}\hlstd{)}
+\hlkwd{matplot}\hlstd{(}\hlnum{0}\hlopt{:}\hlstd{t_max,} \hlkwd{t}\hlstd{(p_hist),} \hlkwc{type} \hlstd{=} \hlstr{"b"}\hlstd{,} \hlkwc{pch} \hlstd{=} \hlnum{19}\hlstd{,} \hlkwc{lty} \hlstd{=} \hlnum{1}\hlstd{,}
+        \hlkwc{lwd} \hlstd{=} \hlnum{2}\hlstd{,} \hlkwc{col} \hlstd{= cols,} \hlkwc{ylim} \hlstd{=} \hlkwd{c}\hlstd{(}\hlnum{0}\hlstd{,} \hlnum{1}\hlstd{),} \hlkwc{xlab} \hlstd{=} \hlstr{"Generation t"}\hlstd{,}
+        \hlkwc{ylab} \hlstd{=} \hlkwd{expression}\hlstd{(}\hlstr{"Probability "} \hlopt{*} \hlstd{p[i](t)),}
+        \hlkwc{main} \hlstd{=} \hlstr{"Convergence to v = (0.25, 0.25, 0.5)"}\hlstd{)}
+\hlkwd{legend}\hlstd{(}\hlstr{"topright"}\hlstd{,}
+       \hlkwc{legend} \hlstd{=} \hlkwd{c}\hlstd{(}\hlstr{"S1 (orange)"}\hlstd{,} \hlstr{"S2 (black)"}\hlstd{,} \hlstr{"S3 (tortie)"}\hlstd{),}
+       \hlkwc{col} \hlstd{= cols,} \hlkwc{lty} \hlstd{=} \hlnum{1}\hlstd{,} \hlkwc{pch} \hlstd{=} \hlnum{19}\hlstd{,} \hlkwc{lwd} \hlstd{=} \hlnum{2}\hlstd{)}
 \end{alltt}
 \end{kframe}
 \end{knitrout}
@@ -2304,17 +2304,17 @@ When in state $i$ at step $t$, the next state at step $t+1$ is drawn with probab
 \begin{knitrout}
 \definecolor{shadecolor}{rgb}{0.969, 0.969, 0.969}\color{fgcolor}\begin{kframe}
 \begin{alltt}
-\hlkwd{set.seed}\hldef{(}\hlnum{2740}\hldef{)}
-\hldef{n_steps} \hlkwb{<-} \hlnum{40}\hldef{; states} \hlkwb{<-} \hlkwd{numeric}\hldef{(n_steps} \hlopt{+} \hlnum{1}\hldef{); states[}\hlnum{1}\hldef{]} \hlkwb{<-} \hlnum{1}
-\hlkwa{for} \hldef{(t} \hlkwa{in} \hlnum{1}\hlopt{:}\hldef{n_steps) \{}
-  \hldef{states[t} \hlopt{+} \hlnum{1}\hldef{]} \hlkwb{<-} \hlkwd{sample}\hldef{(}\hlnum{1}\hlopt{:}\hlnum{3}\hldef{,} \hlnum{1}\hldef{,} \hlkwc{prob} \hldef{= P_reg[states[t], ])}
-\hldef{\}}
-\hlkwd{plot}\hldef{(}\hlnum{0}\hlopt{:}\hldef{n_steps, states,} \hlkwc{type} \hldef{=} \hlsng{"b"}\hldef{,} \hlkwc{pch} \hldef{=} \hlnum{19}\hldef{,} \hlkwc{lwd} \hldef{=} \hlnum{1.8}\hldef{,}
-     \hlkwc{col} \hldef{=} \hlsng{"darkblue"}\hldef{,} \hlkwc{yaxt} \hldef{=} \hlsng{"n"}\hldef{,}
-     \hlkwc{xlab} \hldef{=} \hlsng{"Generation t"}\hldef{,} \hlkwc{ylab} \hldef{=} \hlsng{"State"}\hldef{,}
-     \hlkwc{main} \hldef{=} \hlsng{"Single realisation (40 generations)"}\hldef{)}
-\hlkwd{axis}\hldef{(}\hlnum{2}\hldef{,} \hlkwc{at} \hldef{=} \hlnum{1}\hlopt{:}\hlnum{3}\hldef{,}
-     \hlkwc{labels} \hldef{=} \hlkwd{c}\hldef{(}\hlsng{"S1 (orange)"}\hldef{,} \hlsng{"S2 (black)"}\hldef{,} \hlsng{"S3 (tortie)"}\hldef{))}
+\hlkwd{set.seed}\hlstd{(}\hlnum{2740}\hlstd{)}
+\hlstd{n_steps} \hlkwb{<-} \hlnum{40}\hlstd{; states} \hlkwb{<-} \hlkwd{numeric}\hlstd{(n_steps} \hlopt{+} \hlnum{1}\hlstd{); states[}\hlnum{1}\hlstd{]} \hlkwb{<-} \hlnum{1}
+\hlkwa{for} \hlstd{(t} \hlkwa{in} \hlnum{1}\hlopt{:}\hlstd{n_steps) \{}
+  \hlstd{states[t} \hlopt{+} \hlnum{1}\hlstd{]} \hlkwb{<-} \hlkwd{sample}\hlstd{(}\hlnum{1}\hlopt{:}\hlnum{3}\hlstd{,} \hlnum{1}\hlstd{,} \hlkwc{prob} \hlstd{= P_reg[states[t], ])}
+\hlstd{\}}
+\hlkwd{plot}\hlstd{(}\hlnum{0}\hlopt{:}\hlstd{n_steps, states,} \hlkwc{type} \hlstd{=} \hlstr{"b"}\hlstd{,} \hlkwc{pch} \hlstd{=} \hlnum{19}\hlstd{,} \hlkwc{lwd} \hlstd{=} \hlnum{1.8}\hlstd{,}
+     \hlkwc{col} \hlstd{=} \hlstr{"darkblue"}\hlstd{,} \hlkwc{yaxt} \hlstd{=} \hlstr{"n"}\hlstd{,}
+     \hlkwc{xlab} \hlstd{=} \hlstr{"Generation t"}\hlstd{,} \hlkwc{ylab} \hlstd{=} \hlstr{"State"}\hlstd{,}
+     \hlkwc{main} \hlstd{=} \hlstr{"Single realisation (40 generations)"}\hlstd{)}
+\hlkwd{axis}\hlstd{(}\hlnum{2}\hlstd{,} \hlkwc{at} \hlstd{=} \hlnum{1}\hlopt{:}\hlnum{3}\hlstd{,}
+     \hlkwc{labels} \hlstd{=} \hlkwd{c}\hlstd{(}\hlstr{"S1 (orange)"}\hlstd{,} \hlstr{"S2 (black)"}\hlstd{,} \hlstr{"S3 (tortie)"}\hlstd{))}
 \end{alltt}
 \end{kframe}
 \end{knitrout}
@@ -2327,13 +2327,13 @@ By the ergodic theorem for regular Markov chains, the long-run fraction of time 
 \begin{knitrout}
 \definecolor{shadecolor}{rgb}{0.969, 0.969, 0.969}\color{fgcolor}\begin{kframe}
 \begin{alltt}
-\hlkwd{set.seed}\hldef{(}\hlnum{2740}\hldef{)}
-\hldef{n_long} \hlkwb{<-} \hlnum{10000}\hldef{; traj} \hlkwb{<-} \hlkwd{numeric}\hldef{(n_long); traj[}\hlnum{1}\hldef{]} \hlkwb{<-} \hlnum{1}
-\hlkwa{for} \hldef{(t} \hlkwa{in} \hlnum{1}\hlopt{:}\hldef{(n_long} \hlopt{-} \hlnum{1}\hldef{)) \{}
-  \hldef{traj[t} \hlopt{+} \hlnum{1}\hldef{]} \hlkwb{<-} \hlkwd{sample}\hldef{(}\hlnum{1}\hlopt{:}\hlnum{3}\hldef{,} \hlnum{1}\hldef{,} \hlkwc{prob} \hldef{= P_reg[traj[t], ])}
-\hldef{\}}
-\hlkwd{rbind}\hldef{(}\hlkwc{empirical} \hldef{=} \hlkwd{prop.table}\hldef{(}\hlkwd{table}\hldef{(}\hlkwd{factor}\hldef{(traj,} \hlkwc{levels} \hldef{=} \hlnum{1}\hlopt{:}\hlnum{3}\hldef{))),}
-      \hlkwc{stationary} \hldef{= v_stat)}
+\hlkwd{set.seed}\hlstd{(}\hlnum{2740}\hlstd{)}
+\hlstd{n_long} \hlkwb{<-} \hlnum{10000}\hlstd{; traj} \hlkwb{<-} \hlkwd{numeric}\hlstd{(n_long); traj[}\hlnum{1}\hlstd{]} \hlkwb{<-} \hlnum{1}
+\hlkwa{for} \hlstd{(t} \hlkwa{in} \hlnum{1}\hlopt{:}\hlstd{(n_long} \hlopt{-} \hlnum{1}\hlstd{)) \{}
+  \hlstd{traj[t} \hlopt{+} \hlnum{1}\hlstd{]} \hlkwb{<-} \hlkwd{sample}\hlstd{(}\hlnum{1}\hlopt{:}\hlnum{3}\hlstd{,} \hlnum{1}\hlstd{,} \hlkwc{prob} \hlstd{= P_reg[traj[t], ])}
+\hlstd{\}}
+\hlkwd{rbind}\hlstd{(}\hlkwc{empirical} \hlstd{=} \hlkwd{prop.table}\hlstd{(}\hlkwd{table}\hlstd{(}\hlkwd{factor}\hlstd{(traj,} \hlkwc{levels} \hlstd{=} \hlnum{1}\hlopt{:}\hlnum{3}\hlstd{))),}
+      \hlkwc{stationary} \hlstd{= v_stat)}
 \end{alltt}
 \begin{verbatim}
 ##                 1      2      3
